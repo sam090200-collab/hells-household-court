@@ -1,0 +1,699 @@
+{
+ "number": 1,
+ "title": {
+  "en": "The Milk Waited",
+  "zh": "牛奶等了九天"
+ },
+ "lines": [
+  {
+   "who": "narrator",
+   "shot": "fly",
+   "en": "Deep below the city there is a court that stays open on Christmas.",
+   "zh": "城市的最深處，有一間聖誕節照常開庭的法院。",
+   "v": "l01",
+   "music": "fly",
+   "min": 13.0,
+   "vt": 2.2,
+   "s": [
+    [
+     "glint",
+     12.05
+    ]
+   ]
+  },
+  {
+   "who": "narrator",
+   "shot": "fridge",
+   "en": "For nine days, she stood in the cold.",
+   "zh": "整整九天，她站在寒冷之中。",
+   "cold": 1,
+   "v": "l02",
+   "music": "cold",
+   "vt": 0.5
+  },
+  {
+   "who": "narrator",
+   "shot": "milk",
+   "mood": {
+    "milk": "cry"
+   },
+   "en": "And the door never opened.",
+   "zh": "而那扇門，始終沒有打開。",
+   "cold": 1,
+   "v": "l03",
+   "vt": 0.3
+  },
+  {
+   "who": "card",
+   "shot": "wide",
+   "en": "The Milk Waited",
+   "zh": "牛奶等了九天",
+   "fx": "title",
+   "v": "l04",
+   "music": "title",
+   "vt": 0.75,
+   "min": 4.0
+  },
+  {
+   "who": "shen",
+   "shot": "shen",
+   "en": "All rise. Except the treadmill. It hasn't moved since March.",
+   "zh": "全體起立。跑步機不用，它從三月起就沒動過。",
+   "v": "l05",
+   "music": "trial",
+   "cuts": [
+    {
+     "at": 0.1,
+     "lay": "eyes",
+     "who": [
+      [
+       "shen",
+       "angry",
+       "dark",
+       "eyes"
+      ]
+     ],
+     "d": 1.15,
+     "word": "ALL RISE",
+     "zh": "全體起立",
+     "wordAt": 0.12
+    }
+   ],
+   "s": [
+    [
+     "whoosh",
+     0
+    ],
+    [
+     "hit1",
+     0.12
+    ]
+   ]
+  },
+  {
+   "who": "luci",
+   "shot": "judge",
+   "mood": {
+    "luci": "relaxed"
+   },
+   "en": "I am half angel, half demon. One half has already forgiven you.",
+   "zh": "我一半天使，一半惡魔。其中一半，已經原諒你了。",
+   "from": "wide",
+   "v": "l06",
+   "vt": 0.9,
+   "cuts": [
+    {
+     "at": "w-.25",
+     "lay": "split",
+     "who": [
+      [
+       "luci",
+       "relaxed",
+       "gold"
+      ],
+      [
+       "luci",
+       "angry",
+       "red"
+      ]
+     ],
+     "d": 2.1,
+     "gap": 0.22
+    }
+   ],
+   "s": [
+    [
+     "whoosh",
+     "w-.3"
+    ],
+    [
+     "hit2",
+     "w0"
+    ]
+   ]
+  },
+  {
+   "who": "luci",
+   "shot": "judgeClose",
+   "mood": {
+    "luci": "angry"
+   },
+   "en": "Tonight you'll be speaking to the other half.",
+   "zh": "今晚，請你跟另一半說。",
+   "v": "l07",
+   "cuts": [
+    {
+     "at": "e.05",
+     "lay": "eyes",
+     "who": [
+      [
+       "luci",
+       "angry",
+       "red",
+       "eyes"
+      ]
+     ],
+     "d": 1.15,
+     "tail": 0.1
+    }
+   ],
+   "s": [
+    [
+     "whoosh",
+     "e0"
+    ],
+    [
+     "glint",
+     "e.3"
+    ],
+    [
+     "gavel",
+     "e1.2"
+    ]
+   ],
+   "gavel": "e1.2"
+  },
+  {
+   "who": "milk",
+   "shot": "milk",
+   "mood": {
+    "milk": "cry"
+   },
+   "en": "\"I'll have cereal tomorrow,\" you said. You said it nine times!",
+   "zh": "「我明天就吃麥片。」你說了……整整九次！",
+   "v": "l08",
+   "cuts": [
+    {
+     "at": "w0",
+     "lay": "side",
+     "who": [
+      [
+       "milk",
+       "cry",
+       "pink"
+      ]
+     ],
+     "d": 2.7,
+     "word": "×9",
+     "zh": "九次！",
+     "wordAt": 1.2,
+     "mouth": 1
+    }
+   ],
+   "s": [
+    [
+     "whoosh",
+     "w-.08"
+    ],
+    [
+     "hit2",
+     "w1.2"
+    ]
+   ]
+  },
+  {
+   "who": "kro",
+   "shot": "kro",
+   "mood": {
+    "kro": "surprised"
+   },
+   "en": "I couldn't! I was out of cereal!",
+   "zh": "我沒辦法啊！家裡沒有麥片了！",
+   "v": "l09",
+   "cuts": [
+    {
+     "at": 0.05,
+     "lay": "left",
+     "who": [
+      [
+       "kro",
+       "surprised",
+       "violet"
+      ]
+     ],
+     "d": 2.0,
+     "word": "NO CEREAL!",
+     "zh": "沒有麥片！",
+     "wordAt": 1.1
+    }
+   ],
+   "s": [
+    [
+     "whoosh",
+     0
+    ],
+    [
+     "hit3",
+     1.1
+    ]
+   ]
+  },
+  {
+   "who": "seth",
+   "shot": "seth",
+   "en": "Exhibit A. Pulled from the Box archive ten minutes ago.",
+   "zh": "證物一號。十分鐘前，剛從 Box 檔案庫調出來。",
+   "fx": "receipt",
+   "v": "l10",
+   "cuts": [
+    {
+     "at": 0.05,
+     "lay": "eyes",
+     "who": [
+      [
+       "seth",
+       "angry",
+       "teal",
+       "eyes"
+      ]
+     ],
+     "d": 1.2,
+     "word": "EXHIBIT A",
+     "zh": "證物一號",
+     "wordAt": 0.15
+    }
+   ],
+   "s": [
+    [
+     "whoosh",
+     0
+    ],
+    [
+     "hit1",
+     0.18
+    ],
+    [
+     "receipt",
+     1.3
+    ]
+   ],
+   "show": 1.3
+  },
+  {
+   "who": "seth",
+   "shot": "seth",
+   "en": "One milk. One cereal. Same receipt. Same bag.",
+   "zh": "牛奶一瓶，麥片一盒。同一張發票，同一個袋子。",
+   "fx": "receipt2",
+   "v": "l11",
+   "s": [
+    [
+     "stamp",
+     0.2
+    ],
+    [
+     "stamp",
+     "w0"
+    ]
+   ]
+  },
+  {
+   "who": "milk",
+   "shot": "milk",
+   "mood": {
+    "milk": "shock",
+    "luci": "surprised",
+    "kro": "surprised"
+   },
+   "en": "WE WERE IN THE SAME BAG?!",
+   "zh": "我們……曾經在同一個袋子裡？！",
+   "v": "l12",
+   "vt": 0.1,
+   "cuts": [
+    {
+     "at": "e.1",
+     "lay": "tri",
+     "who": [
+      [
+       "milk",
+       "shock",
+       "pink"
+      ],
+      [
+       "kro",
+       "surprised",
+       "violet"
+      ],
+      [
+       "luci",
+       "surprised",
+       "red"
+      ]
+     ],
+     "d": 3.0,
+     "gap": 0.75,
+     "word": "SAME BAG?!",
+     "zh": "同一個袋子？！",
+     "wordAt": 1.55,
+     "mouth": 1
+    }
+   ],
+   "s": [
+    [
+     "triple",
+     "e.1"
+    ],
+    [
+     "whoosh",
+     "e.05"
+    ],
+    [
+     "whoosh",
+     "e.8"
+    ],
+    [
+     "whoosh",
+     "e1.55"
+    ]
+   ]
+  },
+  {
+   "who": "kro",
+   "shot": "kro",
+   "mood": {
+    "kro": "sad"
+   },
+   "en": "I was busy that week...",
+   "zh": "我那個禮拜很忙……",
+   "v": "l13"
+  },
+  {
+   "who": "seth",
+   "shot": "calendar",
+   "en": "Exhibit B, your calendar. Tuesday, three hours: \"Sort fridge magnets by mood.\"",
+   "zh": "證物二號，你的行事曆。星期二，三小時：「把冰箱磁鐵照心情排好」。",
+   "fx": "calendar",
+   "v": "l14",
+   "cuts": [
+    {
+     "at": 0.05,
+     "lay": "side",
+     "who": [
+      [
+       "seth",
+       "neutral",
+       "teal"
+      ]
+     ],
+     "d": 1.3,
+     "word": "EXHIBIT B",
+     "zh": "證物二號",
+     "wordAt": 0.15
+    }
+   ],
+   "s": [
+    [
+     "whoosh",
+     0
+    ],
+    [
+     "hit1",
+     0.18
+    ],
+    [
+     "receipt",
+     1.4
+    ]
+   ],
+   "show": 1.4
+  },
+  {
+   "who": "phone",
+   "shot": "phone",
+   "en": "Objection! Mom wrote you a whole paragraph on Sunday. You sent back a thumbs-up!",
+   "zh": "抗議！媽媽星期天傳了一大段話給你，你只回了一個讚！",
+   "v": "l15",
+   "cuts": [
+    {
+     "at": 0.02,
+     "lay": "eyes2",
+     "who": [
+      [
+       "phone",
+       "angry",
+       "violet",
+       "eyes"
+      ],
+      [
+       "seth",
+       "surprised",
+       "teal",
+       "eyes"
+      ]
+     ],
+     "d": 1.35,
+     "gap": 0.35,
+     "word": "OBJECTION!",
+     "zh": "抗議！",
+     "wordAt": 0.5
+    }
+   ],
+   "s": [
+    [
+     "whoosh",
+     0
+    ],
+    [
+     "whoosh",
+     0.35
+    ],
+    [
+     "hit2",
+     0.5
+    ]
+   ]
+  },
+  {
+   "who": "luci",
+   "shot": "judge",
+   "mood": {
+    "luci": "happy"
+   },
+   "en": "The angel in me says: you were tired.",
+   "zh": "我心裡的天使說：你只是累了。",
+   "v": "l16",
+   "cuts": [
+    {
+     "at": "w-.1",
+     "lay": "side",
+     "who": [
+      [
+       "luci",
+       "happy",
+       "gold"
+      ]
+     ],
+     "d": 1.5
+    }
+   ],
+   "s": [
+    [
+     "glint",
+     "w0"
+    ]
+   ]
+  },
+  {
+   "who": "luci",
+   "shot": "judgeClose",
+   "mood": {
+    "luci": "angry"
+   },
+   "en": "The demon in me says: the magnets look fantastic. Guilty.",
+   "zh": "我心裡的惡魔說：磁鐵排得真漂亮。有罪。",
+   "v": "l17",
+   "vt": 0.4,
+   "cuts": [
+    {
+     "at": "w-1.15",
+     "lay": "eyes",
+     "who": [
+      [
+       "luci",
+       "angry",
+       "red",
+       "eyes"
+      ]
+     ],
+     "d": 0.98
+    },
+    {
+     "at": "w-.05",
+     "lay": "full",
+     "who": [
+      [
+       "luci",
+       "angry",
+       "red",
+       "bust"
+      ]
+     ],
+     "d": 1.75,
+     "word": "GUILTY!",
+     "zh": "有罪！",
+     "wordAt": 0.05,
+     "tail": 0.5,
+     "flash": 1
+    }
+   ],
+   "s": [
+    [
+     "ult",
+     "w-1.2"
+    ],
+    [
+     "whoosh",
+     "w-1.15"
+    ],
+    [
+     "slash",
+     "w-.12"
+    ],
+    [
+     "gavel",
+     "w0"
+    ]
+   ],
+   "slice": "w-.06",
+   "gavel": "w.05"
+  },
+  {
+   "who": "luci",
+   "shot": "verdict",
+   "mood": {
+    "luci": "relaxed",
+    "kro": "sad"
+   },
+   "en": "You have until tomorrow at eight. This court will check.",
+   "zh": "期限到明晚八點。本庭會親自查。",
+   "fx": "verdict",
+   "v": "l18",
+   "music": "verdict",
+   "s": [
+    [
+     "stamp",
+     0.55
+    ]
+   ],
+   "min": 8.5,
+   "gavel": 0.4
+  },
+  {
+   "who": "milk",
+   "shot": "milk",
+   "mood": {
+    "milk": "hope"
+   },
+   "en": "Will you at least... rinse me first?",
+   "zh": "你至少……會先把我洗乾淨再回收吧？",
+   "v": "l19",
+   "vt": 0.5,
+   "min": 4.2
+  },
+  {
+   "who": "narrator",
+   "shot": "treadmill",
+   "en": "Tomorrow night: the treadmill finally speaks. And it kept the laundry.",
+   "zh": "明晚八點：跑步機終於開口。而且那些衣服，它都留著。",
+   "fx": "next",
+   "v": "l20",
+   "music": "next",
+   "cuts": [
+    {
+     "at": "w.1",
+     "lay": "eyes",
+     "who": [
+      [
+       "treadmill",
+       "angry",
+       "teal",
+       "eyes"
+      ]
+     ],
+     "d": 1.4
+    }
+   ],
+   "s": [
+    [
+     "whoosh",
+     "w.05"
+    ],
+    [
+     "glint",
+     "w.4"
+    ]
+   ],
+   "min": 9.5
+  }
+ ],
+ "cards": {
+  "receipt": {
+   "heading": "Exhibit A",
+   "sub": "證物一號：發票（示範資料）",
+   "rows": [
+    {
+     "left": "Eggs, 10",
+     "right": "95",
+     "hot": false
+    },
+    {
+     "left": "Milk, 1 carton",
+     "right": "98",
+     "hot": true
+    },
+    {
+     "left": "Cereal, 1 box",
+     "right": "159",
+     "hot": true
+    },
+    {
+     "left": "Bag, 1",
+     "right": "2",
+     "hot": false
+    }
+   ],
+   "stamp": "From Box"
+  },
+  "calendar": {
+   "heading": "Exhibit B",
+   "sub": "證物二號：行事曆（示範資料）",
+   "rows": [
+    {
+     "left": "Mon",
+     "right": "Buy groceries",
+     "hot": false
+    },
+    {
+     "left": "Tue 14:00 to 17:00",
+     "right": "Sort fridge magnets by mood",
+     "hot": true
+    },
+    {
+     "left": "Wed",
+     "right": "Admire magnets",
+     "hot": false
+    }
+   ],
+   "stamp": "From Box"
+  },
+  "verdict": {
+   "heading": "Guilty, with a hug",
+   "sub": "有罪，附贈一個擁抱",
+   "items": [
+    {
+     "en": "By 9:00 tomorrow, pour out the milk and rinse the carton",
+     "zh": "明早 9 點前：倒掉牛奶，洗好紙盒"
+    },
+    {
+     "en": "By noon, call Mom. With your voice",
+     "zh": "明天中午前：打電話給媽媽，要用講的"
+    },
+    {
+     "en": "By 8:00 tomorrow night, take the laundry off the treadmill",
+     "zh": "明晚 8 點前：把跑步機上的衣服收走"
+    }
+   ],
+   "stamp": "Filed to Box"
+  }
+ }
+}

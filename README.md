@@ -1,0 +1,45 @@
+# Hell's Household Court
+
+Your fridge is suing you. Court is at eight.
+
+Every night an agent wakes up on a [Fly Sprite](https://fly.io/sprites), pulls evidence about your household out of Box, and holds a trial. The expired milk weeps. The treadmill testifies about the laundry. Judge Luci, half angel and half demon, finds you guilty, with a hug, and her sentence is tomorrow's to-do list. The next night the court pulls the evidence again and checks.
+
+## What happens at eight
+
+1. A Sprite automation wakes the Sprite and runs `npm run court`.
+2. The clerk lists `Hell's Household Court/Evidence` in Box and picks the files that matter tonight.
+3. The judge checks every overdue order: done, not done, or no proof either way. A verdict needs a line that is really in a file, word for word, and the code checks that. Without one, the court says it does not know.
+4. The judge opens a new case with two exhibits and one to three small orders.
+5. The writer turns the ruling into an episode, and `src/stage.mjs` turns that into camera moves, cut-ins and gavel hits.
+6. The episode, the verdict and the docket are saved back to Box. The Sprite goes back to sleep.
+
+The court only jokes about milk, laundry and procrastination. Illness, bodies, money, grief and other people are off limits, and if the evidence points to a hard day, the court adjourns.
+
+No key is ever on the Sprite. Box is reached through its Sprites connector. Claude is reached through the Claude connector, or through the Claude Code that ships with every Sprite.
+
+## Try it without any account
+
+    npm install
+    npm test
+    npm run demo     # two nights for a made-up household; Box and Claude's answers are stand-ins
+    npm run serve    # http://localhost:8080
+
+## Run it on a Sprite
+
+1. In the Fly dashboard, under **Connectors**, add **Box** and allow your Sprite. For the model, either add **Claude**, or open the Sprite's console once and sign in to `claude`.
+2. Copy this folder to the Sprite and run `npm install`.
+3. `npm run seed` puts the made-up household in Box. Or use your own files: receipts, a chore list, a calendar export. Plain text, CSV, JSON or ICS.
+4. `npm run court` holds the first trial.
+5. Show the courtroom, from inside the Sprite: `sprite-env service register http --port 8080 --protocol http -- node src/serve.mjs`. Its address is private until you open it.
+6. Every night at eight, from your own computer:
+
+       fly sprites automations create -o my-org court nightly \
+         --cron '0 20 * * *' --timezone Asia/Taipei \
+         --exec --after sleep_if_woken --timeout 20m \
+         -- /bin/sh -c 'cd /home/sprite/court && npm run court >> court.log 2>&1'
+
+Settings: `COURT_ZONE` (default `Asia/Taipei`), `COURT_FOLDER`, `COURT_MODEL`, `COURT_MODEL_VIA` (`connector` or `claude-code`).
+
+## Made of
+
+The agent, the courtroom, its props and its score were made for this entry. The three character models (Luci, Seth and Shen) and the drawing of Kro come from Havenby, an earlier project by the same author. They are not licensed for reuse and are not in this repository. Luci's voice is Havenby's too; the other voices were designed from text descriptions. The score arranges two public-domain tunes, Shchedryk and Dies irae.

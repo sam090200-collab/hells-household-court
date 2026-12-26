@@ -1,0 +1,17 @@
+{
+  "name": "hells-household-court",
+  "version": "0.1.0",
+  "description": "A nightly soap-opera court for your household. It pulls evidence from Box, lets the milk testify, and files tomorrow's to-dos back to Box.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "court": "node src/court.mjs",
+    "serve": "node src/serve.mjs",
+    "demo": "node demo/two-nights.mjs",
+    "seed": "node demo/seed.mjs",
+    "test": "node --test"
+  },
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+}
