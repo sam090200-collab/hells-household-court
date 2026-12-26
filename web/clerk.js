@@ -41,8 +41,9 @@ const sharp = v => {
   for (let i = 4 * w; i + 4 < d.length; i += 4) sum += Math.abs(d[i + 1] - d[i + 5]) + Math.abs(d[i + 1] - d[i + 1 - 4 * w]);
   return sum;
 };
-// A film never leaves this page: it is cut in eight parts, and the sharpest of three stills from each part goes to the clerk.
-const STILLS = 8, TRIES = 3;
+// A film never leaves this page. It is cut in short parts, about a second and a half each, and the sharpest of
+// three stills from every part is kept. Four stills go on one sheet, so the clerk sees everything in a few pictures.
+const PICTURES = 8, PARTS = 24, TRIES = 3, W = 640;
 const stills = async f => {
   const v = document.createElement('video'), out = [], go = async t => { const there = until(v, 'seeked'); v.currentTime = t; await there; };
   v.muted = true; v.playsInline = true; v.preload = 'auto'; const ready = until(v, 'loadeddata'); v.src = URL.createObjectURL(f);
@@ -50,10 +51,13 @@ const stills = async f => {
     await ready;
     if (!Number.isFinite(v.duration)) await go(1e9);
     const d = v.duration; if (d > 61) throw new Error('One minute of film at most.');
-    for (let i = 0; i < STILLS; i++) {
-      let best = -1, jpeg;
-      for (let j = 0; j < TRIES; j++) { await go(d * (i + (j + .5) / TRIES) / STILLS); const k = sharp(v); if (k > best) { best = k; jpeg = small(v, v.videoWidth, v.videoHeight); } }
-      out.push(jpeg);
+    const n = Math.min(PARTS, Math.max(4, Math.ceil(d / 1.5 / 4) * 4)), k = W / Math.max(v.videoWidth, v.videoHeight), w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k);
+    let sheet, x;
+    for (let i = 0; i < n; i++) {
+      if (i % 4 === 0) { sheet = document.createElement('canvas'); sheet.width = 2 * w; sheet.height = 2 * h; x = sheet.getContext('2d'); }
+      let best = -1;
+      for (let j = 0; j < TRIES; j++) { await go(d * (i + (j + .5) / TRIES) / n); const s = sharp(v); if (s > best) { best = s; x.drawImage(v, i % 2 * w, (i % 4 >> 1) * h, w, h); } }
+      if (i % 4 === 3) out.push(sheet.toDataURL('image/jpeg', .8).split(',')[1]);
     }
     return out;
   } finally { URL.revokeObjectURL(v.src); }
@@ -62,7 +66,7 @@ pick.onchange = async e => {
   const all = [...e.target.files]; e.target.value = ''; if (!all.length) return;
   busy(true); T('The clerk is searching the room...', '書記官正在搜查現場……');
   try {
-    const film = all.find(f => f.type.startsWith('video/')), pictures = film ? await stills(film) : await Promise.all(all.slice(0, STILLS).map(async f => { const p = await createImageBitmap(f); return small(p, p.width, p.height); }));
+    const film = all.find(f => f.type.startsWith('video/')), pictures = film ? await stills(film) : await Promise.all(all.slice(0, PICTURES).map(async f => { const p = await createImageBitmap(f); return small(p, p.width, p.height); }));
     const a = await post('clerk/look', { pictures, zh: navigator.language.startsWith('zh') });
     if (a.problem || !a.lines.length) {
       const [en, zh] = { person: ['The court tries things, not people. Leave people out of the picture.', '本庭只審東西，不審人。請不要拍到人。'], private: ['The clerk looked away. That is private.', '這是私人資料，書記官沒有記下來。'] }[a.problem] || ['Too blurry to swear to. Try again.', '看不清楚，請再拍一張。'];
