@@ -10,7 +10,7 @@ Every night an agent wakes up on a [Fly Sprite](https://fly.io/sprites), pulls e
 2. The clerk lists `Hell's Household Court/Evidence` in Box and picks the files that matter tonight.
 3. The judge checks every overdue order: done, not done, or no proof either way. A verdict needs a line that is really in a file, word for word, and the code checks that. Without one, the court says it does not know.
 4. The judge opens a new case with two exhibits and one to three small orders.
-5. The writer turns the ruling into an episode, and `src/stage.mjs` turns that into camera moves, cut-ins and gavel hits.
+5. The judge also writes the eight lines only tonight's evidence can give. `src/script.mjs` sets them among lines written by hand for each character (`src/lines.mjs`), and `src/stage.mjs` turns that into camera moves, cut-ins and gavel hits.
 6. The episode, the verdict and the docket are saved back to Box. The Sprite goes back to sleep.
 
 The court only jokes about milk, laundry and procrastination. Illness, bodies, money, grief and other people are off limits, and if the evidence points to a hard day, the court adjourns.

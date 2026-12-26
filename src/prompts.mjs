@@ -2,10 +2,7 @@ const str = { type: 'string' }, list = items => ({ type: 'array', items });
 const obj = properties => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const pick = (...e) => ({ type: 'string', enum: e });
 
-export const CAST = ['narrator', 'shen', 'luci', 'seth', 'kro', 'milk', 'phone', 'treadmill'];
-export const MOVES = ['none', 'eyes', 'split', 'side', 'triple', 'guilty'];
-export const MOODS = ['neutral', 'happy', 'angry', 'sad', 'relaxed', 'surprised', 'cry', 'shock', 'hope'];
-export const CARDS = ['none', 'exhibit_a', 'exhibit_b', 'verdict'];
+export const SAYS = ['hope', 'hurt', 'shout', 'exhibit_a', 'excuse', 'exhibit_b', 'plea', 'sentence'];
 
 const HOUSE = `You run Hell's Household Court, a tiny soap opera that airs every night at eight. Household objects sue their owner over small neglected things, and the verdict is tomorrow's to-do list.
 
@@ -35,42 +32,25 @@ Then open one new case. The accuser must be milk (anything in the kitchen), trea
 
 Then give one to three orders. Each is one small action the owner can finish by its deadline, in ten minutes or less where possible. "proof" says which file would show it was done. Write each deadline as YYYY-MM-DDTHH:MM, after the hearing and at most 36 hours later. "en" is one sentence of at most 80 characters.
 
-If the court adjourns, set "adjourn" to true, give no orders and no exhibits, and write one kind sentence in "note_en" and "note_zh". Otherwise leave the notes empty.
+Then write "says": the few lines that only this evidence can give. The rest of the episode is already written. Play it completely straight, a telenovela with real heartbreak about a carton of milk. Each line is spoken aloud: 14 words at most, one breath, with one concrete detail from the exhibits. Invent no facts.
+hope       the accuser, remembering how it began
+hurt       the accuser, breaking down at the worst detail
+shout      one or two words the accuser screams with it, 14 letters at most
+exhibit_a  Seth the prosecutor, dry and precise, presenting the first exhibit
+excuse     Kro, who speaks for the owner: a gloriously bad excuse for exactly this
+exhibit_b  Seth, presenting the second exhibit
+plea       the accuser, quiet now, the line people will remember
+sentence   Luci, reading the orders with their deadlines, up to 20 words
 
-"zh" fields are natural Traditional Chinese as spoken in Taiwan, not word-for-word translation.`,
+If the court adjourns, set "adjourn" to true, give no orders and no exhibits, leave every line in "says" empty, and write one kind sentence in "note_en" and "note_zh". Otherwise leave the notes empty.
+
+"zh" fields are natural Traditional Chinese as spoken in Taiwan, not word-for-word translation. There the names are 路西 (Luci), 賽斯 (Seth), 克羅 (Kro), 牛奶, 手機 and 跑步機.`,
   schema: obj({
     adjourn: { type: 'boolean' }, note_en: str, note_zh: str,
     checks: list(obj({ order_id: str, status: pick('done', 'broken', 'unknown'), file: str, quote: str })),
     title_en: str, title_zh: str, accuser: pick('milk', 'phone', 'treadmill'), charge_en: str, charge_zh: str,
     exhibits: list(obj({ heading_zh: str, rows: list(obj({ left: str, right: str, damning: { type: 'boolean' }, source: quote })) })),
     orders: list(obj({ en: str, zh: str, due: str, proof: str })),
-  }),
-};
-
-export const WRITER = {
-  system: `${HOUSE}
-
-You write tonight's episode from the judge's ruling. 14 to 20 lines, about 90 seconds spoken. English is spoken; "zh" is the subtitle, in natural Traditional Chinese as used in Taiwan.
-
-Play it completely straight: a telenovela with real heartbreak about a carton of milk. Short lines, 14 words at most. Every accusation rests on the exhibits; invent no facts about the owner. Kro is the accused and speaks for the owner: slippery, dramatic, bad excuses. Always end warmer than you began.
-
-In "zh" the names are 路西 (Luci), 賽斯 (Seth), 克羅 (Kro), 沈長風 (Shen), 牛奶, 手機 and 跑步機.
-
-Who speaks:
-narrator  deep trailer voice; opens, and closes with a teaser for tomorrow
-shen  bailiff, bored and deadpan, says "All rise" in some new way
-luci  the judge; gives the angel's view, then the demon's, then "Guilty"
-seth  prosecutor, calm and dry; presents exhibit A and B, once each
-kro  the accused
-milk, phone, treadmill  witnesses; the accuser speaks most, the others heckle
-
-When earlier orders were checked, open the hearing with the results. "done" earns real praise. "broken" earns a groan and a second chance. "unknown" means the court has no proof and says so; it never assumes guilt.
-
-Camera "move", at most six in the episode: eyes (a glare), split (luci's two halves, luci only), side (a big outburst), triple (everyone gasps, once at most), guilty (once, on the line where luci says guilty). A move other than split may carry a "word" of up to 14 letters to slam on the screen, with "word_zh"; otherwise leave both empty.
-"card": exhibit_a and exhibit_b on seth's lines that present them, verdict on luci's line that reads the orders, which comes after guilty. Otherwise none.
-"mood" is the speaker's face. cry, shock and hope are only for milk, phone and treadmill.`,
-  schema: obj({
-    lines: list(obj({ who: pick(...CAST), en: str, zh: str, mood: pick(...MOODS), move: pick(...MOVES), word: str, word_zh: str, card: pick(...CARDS) })),
-    next_en: str, next_zh: str,
+    says: obj(Object.fromEntries(SAYS.map(k => [k, obj({ en: str, zh: str })]))),
   }),
 };

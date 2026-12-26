@@ -1,3 +1,5 @@
+import { SAYS } from './prompts.mjs';
+
 // The model proposes, these rules decide. Each returns a list of problems to send back.
 const flat = s => s.replace(/\s+/g, ' ').trim();
 const holds = (files, { file, quote }) => !!flat(quote) && Object.hasOwn(files, file) && flat(files[file]).includes(flat(quote));
@@ -43,16 +45,21 @@ export function checkRuling(r, { files, due, now, zone }) {
     if (!(t > now && t <= now + 36 * 3600e3)) bad.push(`orders[${i}].due: use YYYY-MM-DDTHH:MM, after the hearing and within 36 hours`);
     if (o.en.length > 80) bad.push(`orders[${i}].en: 80 characters at most`);
   });
+  for (const k of SAYS) {
+    const { en, zh } = r.says[k], words = en.trim().split(/\s+/).length, most = k === 'sentence' ? 24 : 16;
+    if (!en.trim() || !zh.trim()) bad.push(`says.${k}: both languages are needed`);
+    else if (k === 'shout' ? en.length > 16 : words > most) bad.push(`says.${k}: too long, ${k === 'shout' ? '14 letters' : `${most - 2} words`} at most`);
+  }
   return bad;
 }
 
 export function checkScript(s, ruling) {
   const bad = [], L = s.lines, only = f => L.filter(f).length;
-  if (L.length < 12 || L.length > 22) bad.push(`lines: ${L.length} lines, wanted 14 to 20`);
+  if (L.length < 12 || L.length > 26) bad.push(`lines: ${L.length} lines, wanted 14 to 24`);
   L.forEach((l, i) => {
     const words = l.en.trim().split(/\s+/).length;
     if (!l.en.trim() || !l.zh.trim()) bad.push(`lines[${i}]: both languages are needed`);
-    if (words > 18) bad.push(`lines[${i}].en: ${words} words, 14 at most`);
+    if (words > 24) bad.push(`lines[${i}].en: ${words} words, 20 at most`);
     if (l.word.length > 16) bad.push(`lines[${i}].word: 14 letters at most`);
     if (l.move === 'split' && l.who !== 'luci') bad.push(`lines[${i}]: split is for luci only`);
     if (l.move !== 'none' && l.who === 'narrator') bad.push(`lines[${i}]: the narrator has no face to cut to`);

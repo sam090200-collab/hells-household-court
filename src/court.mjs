@@ -4,8 +4,9 @@ import { pathToFileURL } from 'node:url';
 import { Box } from './box.mjs';
 import { connectorUrl } from './gateway.mjs';
 import { makeModel } from './model.mjs';
-import { CLERK, JUDGE, WRITER } from './prompts.mjs';
-import { checkRuling, checkScript, when } from './rules.mjs';
+import { CLERK, JUDGE } from './prompts.mjs';
+import { checkRuling, when } from './rules.mjs';
+import { script } from './script.mjs';
 import { adjourned, stage } from './stage.mjs';
 
 const TEXT = /\.(txt|csv|md|json|ics|log|tsv)$/i, MAX_FILE = 200_000;
@@ -52,10 +53,7 @@ export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Tai
   let episode;
   if (ruling.adjourn) episode = adjourned({ n, ruling });
   else {
-    const { checks: _, adjourn, note_en, note_zh, ...brief } = ruling;
-    const script = await ask(model, WRITER, `Episode ${n}. Ruling:\n${JSON.stringify(brief, null, 1)}\n\nEarlier orders checked tonight:\n${JSON.stringify(checks.map(c => ({ order: c.order.en, status: c.status, proof: c.quote })))}`,
-      a => checkScript(a, ruling), log);
-    episode = stage({ n, ruling, script });
+    episode = stage({ n, ruling, script: script({ n, ruling, checks }) });
   }
 
   for (const c of checks) Object.assign(c.order, { status: c.status, checked: local, file: c.file, quote: c.quote });

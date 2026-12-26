@@ -11,11 +11,13 @@ import { twoNights } from '../demo/two-nights.mjs';
 import { Box } from '../src/box.mjs';
 import { holdCourt } from '../src/court.mjs';
 import { checkRuling, checkScript, when } from '../src/rules.mjs';
+import { script } from '../src/script.mjs';
 import { server } from '../src/serve.mjs';
 
 const tmp = () => mkdtemp(join(tmpdir(), 'court-')), quiet = () => {}, copy = structuredClone;
 const now = Date.parse('2026-12-27T20:00+08:00'), zone = 'Asia/Taipei', due = DOCKET.orders;
-const [, ruling, script] = NIGHTS[0];
+const [, ruling] = NIGHTS[0];
+const checks = ruling.checks.map(c => ({ ...c, order: due.find(o => o.id === c.order_id) }));
 
 test('the second night checks what the first night ordered', async () => {
   const { nights, stored, items } = await twoNights({ out: await tmp(), log: quiet });
@@ -54,10 +56,15 @@ test('deadlines are read in the household time zone', () => {
   assert.equal(when('2026-12-28T09:00+08:00', 'America/New_York'), Date.parse('2026-12-28T01:00Z'));
 });
 
-test('a script must keep to the stage rules', () => {
-  assert.deepEqual(checkScript(script, ruling), []);
-  const s = copy(script); s.lines.find(l => l.move === 'guilty').who = 'kro'; s.lines[2].en = 'word '.repeat(30);
-  assert.equal(checkScript(s, ruling).length, 2);
+test('every script keeps to the stage rules, whoever accuses', () => {
+  for (const accuser of ['milk', 'treadmill', 'phone']) for (let n = 1; n <= 12; n++) assert.deepEqual(checkScript(script({ n, ruling: { ...ruling, accuser }, checks }), { accuser }), [], `${accuser}, night ${n}`);
+  const s = script({ n: 1, ruling, checks }); s.lines.find(l => l.move === 'guilty').who = 'kro';
+  assert.equal(checkScript(s, ruling).length, 1);
+});
+
+test('the lines the model writes must be short enough to say', () => {
+  const r = copy(ruling); r.says.plea.en = 'word '.repeat(30); r.says.shout.zh = ' ';
+  assert.equal(checkRuling(r, { files: NIGHT_2, due, now, zone }).length, 2);
 });
 
 test('a bad answer is sent back with the reason, and nothing is filed if it stays bad', async () => {
