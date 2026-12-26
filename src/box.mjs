@@ -2,14 +2,17 @@
 export class Box {
   constructor(base) { this.base = base; }
 
+  // After a quiet hour the gateway can need up to a minute to reach Box again, so a refusal of its own is asked again.
+  static waits = [3, 7, 15, 30, 45];
+
   async #call(path, init = {}) {
-    const r = await fetch(`${this.base}/${path}`, { signal: AbortSignal.timeout(60_000), ...init });
-    if (!r.ok) {
-      const e = new Error(`Box ${init.method || 'GET'} ${path.split('?')[0]}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
-      e.status = r.status;
-      throw e;
+    for (let i = 0; ; i++) {
+      const r = await fetch(`${this.base}/${path}`, { signal: AbortSignal.timeout(60_000), ...init });
+      if (r.ok) return r;
+      const said = (await r.text()).slice(0, 200), again = said.includes('gateway error') || (!init.method && (r.status === 429 || r.status >= 500));
+      if (!again || i >= Box.waits.length) throw Object.assign(new Error(`Box ${init.method || 'GET'} ${path.split('?')[0]}: HTTP ${r.status} ${said}`), { status: r.status });
+      await new Promise(go => setTimeout(go, Box.waits[i] * 1000));
     }
-    return r;
   }
 
   async list(folder) {

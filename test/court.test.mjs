@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -123,6 +124,16 @@ test('evidence cannot close its own tag', async () => {
     await assert.rejects(holdCourt({ box, now, log: quiet, model: async q => { if (!answers.length) { seen = q.prompt; throw new Error('stop'); } return answers.shift(); } }), /stop/);
     assert.equal(seen.match(/<\/evidence>/g).length, 1);
   } finally { fake.close(); }
+});
+
+test('a gateway that needs a moment is asked again, a real refusal is not', async () => {
+  const waits = Box.waits; Box.waits = [0, 0]; let asked = 0;
+  const s = createServer((q, r) => { asked++; const slow = q.url.includes('/7/') ? asked < 3 : false; r.writeHead(slow ? 500 : q.url.includes('/8/') ? 403 : 200); r.end(slow ? '{"error":"gateway error: :oauth_unreachable"}' : '{"entries":[],"total_count":0}'); }).listen(0, '127.0.0.1'); await new Promise(r => s.once('listening', r));
+  const box = new Box(`http://127.0.0.1:${s.address().port}`);
+  try {
+    assert.deepEqual(await box.list('7'), []); assert.equal(asked, 3);
+    await assert.rejects(box.list('8'), /403/); assert.equal(asked, 4);
+  } finally { Box.waits = waits; s.close(); }
 });
 
 test('the page serves episodes and nothing outside its folders', async () => {
