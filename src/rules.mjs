@@ -22,6 +22,9 @@ export function nextHearing(now, hours, zone) {
 // A log line dated after the hearing is a plan, not something that happened.
 const future = ({ quote }, now, zone) => when((quote.trim().match(/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d/) || [''])[0].replace(' ', 'T'), zone) > now;
 
+// "Yesterday" has to be yesterday: the exhibits must hold a line from that day.
+const DAYS = [[-1, /\byesterday\b|\blast night\b|昨天|昨晚/i], [0, /\btoday\b|\bthis (morning|afternoon|evening)\b|今天|今早/i], [1, /\btomorrow\b|明天|明早/i]];
+
 export function checkRuling(r, { files, due, now, zone, next = nextHearing(now, [20], zone), resting = [] }) {
   const bad = [];
   const ids = r.checks.map(c => c.order_id);
@@ -54,6 +57,10 @@ export function checkRuling(r, { files, due, now, zone, next = nextHearing(now, 
   });
   for (const k of SAYS) {
     const { en, zh } = r.says[k], words = en.trim().split(/\s+/).length, most = k === 'sentence' ? 24 : 16;
+    for (const [d, said] of k === 'sentence' ? [] : DAYS) {
+      const date = new Intl.DateTimeFormat('sv-SE', { timeZone: zone, dateStyle: 'short' }).format(now + d * 864e5);
+      if (said.test(en + zh) && !r.exhibits.some(x => x.rows.some(w => w.source.quote.includes(date)))) bad.push(`says.${k}: no exhibit is from ${date}, so do not call it ${(en + zh).match(said)[0]}; say the date or leave the day out`);
+    }
     if (!en.trim() || !zh.trim()) bad.push(`says.${k}: both languages are needed`);
     else if (k === 'shout' ? en.length > 16 : words > most) bad.push(`says.${k}: too long, ${k === 'shout' ? '14 letters' : `${most - 2} words`} at most`);
   }

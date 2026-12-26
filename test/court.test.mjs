@@ -90,6 +90,8 @@ test('every script keeps to the stage rules, whoever accuses', () => {
 });
 
 test('the lines the model writes must be short enough to say', () => {
+  const w = copy(ruling); w.says.exhibit_a.en = 'Yesterday morning: fourteen items.'; w.says.plea.zh = '今天，燈可以留著。';
+  assert.match(checkRuling(w, { files: NIGHT_2, due, now, zone }).join('\n'), /^says\.exhibit_a: no exhibit is from 2026-12-26[^\n]*$/);
   const r = copy(ruling); r.says.plea.en = 'word '.repeat(30); r.says.shout.zh = ' ';
   assert.equal(checkRuling(r, { files: NIGHT_2, due, now, zone }).length, 2);
 });

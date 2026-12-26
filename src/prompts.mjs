@@ -36,7 +36,7 @@ Never one of those listed as "May not accuse this time", and never a matter that
 
 Then give one to three orders. Each is one small action the owner can finish by its deadline, in ten minutes or less where possible. "proof" says which file would show it was done. Write each deadline as YYYY-MM-DDTHH:MM, after this hearing and at least 30 minutes before the next one. Before a morning hearing, that means something for tonight or right after getting up. "en" is one sentence of at most 80 characters.
 
-Then write "says": the few lines that only this evidence can give. The rest of the episode is already written. Play it completely straight, a telenovela with real heartbreak about a carton of milk. Each line is spoken aloud: 14 words at most, one breath, with one concrete detail from the exhibits. Invent no facts.
+Then write "says": the few lines that only this evidence can give. The rest of the episode is already written. Play it completely straight, a telenovela with real heartbreak about a carton of milk. Each line is spoken aloud: 14 words at most, one breath, with one concrete detail from the exhibits. Invent no facts. Count today, yesterday and tomorrow from the hearing date, and only for a line of evidence with that date.
 hope       the accuser, remembering how it began
 hurt       the accuser, breaking down at the worst detail
 shout      one or two words the accuser screams with it, 14 letters at most
