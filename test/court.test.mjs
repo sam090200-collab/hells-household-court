@@ -100,3 +100,22 @@ test('the page serves episodes and nothing outside its folders', async () => {
     for (const p of ['/docket.json', '/episodes/%2e%2e/docket.json', '/..%2f..%2fetc/passwd']) assert.equal((await fetch(at + p)).status, 404, p);
   } finally { s.close(); }
 });
+
+test('the clerk files what you say without a model, and a photo only after you agree', async () => {
+  const fake = await fakeBox(), web = await tmp(), asked = [], JPEG = '/9j/AAAA';
+  const desk = { searches: 1, box: async () => new Box(fake.url), model: async () => async q => { asked.push(q); return { lines: ['Milk carton, printed date 2026-12-17'], problem: '' }; } };
+  const s = server(web, web, desk).listen(0, '127.0.0.1'); await new Promise(r => s.once('listening', r)); const at = `http://127.0.0.1:${s.address().port}`;
+  const post = (p, o, h = {}) => fetch(at + p, { method: 'POST', headers: { 'content-type': 'application/json', ...h }, body: JSON.stringify(o) });
+  const notes = () => [...fake.items.values()].find(i => i.name === 'clerk-notes.csv')?.versions.at(-1);
+  try {
+    assert.equal((await Promise.all([post('/clerk/file', { lines: ['I folded\nthe "laundry"'] }), post('/clerk/file', { lines: ['Bought milk'] })])).every(r => r.ok), true);
+    assert.equal(asked.length, 0);
+    assert.match(notes(), /^when,source,what\n\d{4}-\d\d-\d\d \d\d:\d\d,owner,"I folded the 'laundry'"\n.*"Bought milk"\n$/);
+    const before = notes(), seen = await (await post('/clerk/look', { pictures: [JPEG] })).json();
+    assert.equal(asked[0].images.length, 1); assert.equal(notes(), before, 'looking files nothing');
+    assert.ok((await post('/clerk/file', { lines: seen.lines, source: 'photo' })).ok); assert.match(notes(), /,photo,"Milk carton/);
+    assert.equal((await post('/clerk/look', { pictures: [JPEG] })).status, 429);
+    assert.equal((await post('/clerk/file', { lines: ['x'] }, { 'sec-fetch-site': 'cross-site' })).status, 403);
+    assert.equal((await post('/clerk/file', { lines: [' '] })).status, 500);
+  } finally { s.close(); fake.close(); }
+});

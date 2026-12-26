@@ -22,15 +22,15 @@ export async function makeModel(via = process.env.COURT_MODEL_VIA || 'auto') {
 function viaConnector(baseURL) {
   // The SDK insists on a key; the gateway throws this placeholder away and adds the real credential.
   const client = new Anthropic({ baseURL, apiKey: 'sprites' });
-  return async ({ system, prompt, schema }) => {
+  return async ({ system, prompt, schema, images }) => {
     const r = await client.beta.messages.create({
       model: MODEL,
       max_tokens: 16000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       system,
-      messages: [{ role: 'user', content: prompt }],
-      output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
+      messages: [{ role: 'user', content: images ? [...images.map(data => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } })), { type: 'text', text: prompt }] : prompt }],
+      output_config: { effort: images ? 'low' : 'medium', format: { type: 'json_schema', schema } },
     });
     console.log(`${r.model}: ${r.usage.input_tokens} tokens in, ${r.usage.output_tokens} out`);
     if (r.stop_reason !== 'end_turn') throw new Error(`Claude stopped early: ${r.stop_reason}`);
@@ -38,7 +38,8 @@ function viaConnector(baseURL) {
   };
 }
 
-function claudeCode({ system, prompt, schema }) {
+function claudeCode({ system, prompt, schema, images }) {
+  if (images) throw new Error('Searches need the Claude connector.');
   // No tools: it may only answer. The evidence goes in on stdin, never on the command line.
   const args = ['-p', '--output-format', 'json', '--no-session-persistence', '--tools', '', '--setting-sources', '',
     '--model', MODEL, '--system-prompt', system, '--json-schema', JSON.stringify(schema)];
