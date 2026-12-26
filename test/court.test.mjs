@@ -63,6 +63,13 @@ test('three hearings a day: orders end before the next one, and the owner answer
   }
 });
 
+test('three hearings in a day have three leads and share no lines of the leads', () => {
+  assert.match(checkRuling(ruling, { files: NIGHT_2, due, now, zone, resting: ['treadmill', 'milk'] }).join(), /^accuser: treadmill/);
+  const day = ['milk', 'treadmill', 'phone', 'milk', 'treadmill', 'phone'].map((accuser, i) => script({ n: i + 3, ruling: { ...ruling, accuser }, checks: [] }).lines.filter(l => !Object.values(ruling.says).some(s => s.en === l.en)).map(l => l.en));
+  for (const [i, j] of [[0, 1], [0, 2], [1, 2], [3, 4], [3, 5], [4, 5]]) assert.deepEqual(day[i].filter(l => day[j].includes(l)), [], `hearings ${i} and ${j}`);
+  assert.equal(new Set([day[0], day[3]].map(d => d[0])).size, 2);
+});
+
 test('deadlines are read in the household time zone', () => {
   assert.equal(when('2026-12-28T09:00', zone), Date.parse('2026-12-28T01:00Z'));
   assert.equal(when('2026-12-28T09:00', 'America/New_York'), Date.parse('2026-12-28T14:00Z'));

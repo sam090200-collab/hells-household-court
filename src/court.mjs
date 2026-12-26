@@ -31,12 +31,14 @@ export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Tai
   const kept = await box.find(records, 'docket.json', 'file');
   const docket = kept ? JSON.parse(await box.read(kept.id)) : { episodes: [], orders: [] };
   const open = docket.orders.filter(o => o.status === 'open'), due = open.filter(o => when(o.due, zone) <= now), n = docket.episodes.length + 1, next = nextHearing(now, hours, zone);
+  // The same lead never comes back before the other two have had their turn.
+  const resting = [...new Set(docket.episodes.slice(-2).map(e => e.accuser).filter(Boolean))];
   log(`Hearing ${n}, ${local}. Next: ${next}. Orders to check: ${due.length}.`);
 
   const items = (await box.list(evidence)).filter(i => i.type === 'file' && TEXT.test(i.name) && i.size <= MAX_FILE);
   if (!items.length) throw new Error(`There is no evidence yet. Put some text files in "${root}/Evidence" in Box.`);
   const byName = new Map(items.map(i => [i.name, i]));
-  const context = `Hearing: ${local} (${zone})\nNext hearing: ${next}\nOpen orders:\n${JSON.stringify(open.map(({ id, en, due, proof }) => ({ id, en, due, proof })))}\nRecent cases:\n${JSON.stringify(docket.episodes.slice(-9))}`;
+  const context = `Hearing: ${local} (${zone})\nNext hearing: ${next}\nMay not accuse this time: ${resting.join(', ') || 'none'}\nOpen orders:\n${JSON.stringify(open.map(({ id, en, due, proof }) => ({ id, en, due, proof })))}\nRecent cases:\n${JSON.stringify(docket.episodes.slice(-9))}`;
 
   const pull = await ask(model, CLERK, `${context}\n\nFiles in Box:\n${items.map(i => `${i.name} (${i.size} bytes, changed ${i.modified_at})`).join('\n')}`,
     a => [...(a.files.length ? [] : ['files: choose at least one']), ...a.files.filter(f => !byName.has(f)).map(f => `files: there is no ${f}`)], log);
@@ -46,7 +48,7 @@ export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Tai
 
   const shown = Object.entries(files).map(([f, t]) => `<evidence file=${JSON.stringify(f)}>\n${t.replaceAll('</evidence', '<\\/evidence')}\n</evidence>`).join('\n');
   const ruling = await ask(model, JUDGE, `${context}\nOrders whose deadline has passed: ${due.map(o => o.id).join(', ') || 'none'}\n\n${shown}`,
-    a => checkRuling(a, { files, due, now, zone, next }), log);
+    a => checkRuling(a, { files, due, now, zone, next, resting }), log);
   const checks = ruling.checks.map(c => ({ ...c, order: due.find(o => o.id === c.order_id) }));
   for (const c of checks) log(`  ${c.order_id} ${c.status}: ${c.order.en}${c.quote ? `  <- ${c.file}: "${c.quote}"` : ''}`);
 
