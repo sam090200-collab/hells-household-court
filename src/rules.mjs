@@ -11,6 +11,9 @@ export function when(due, zone) {
   return guess - (Date.parse(at.replace(' ', 'T') + 'Z') - guess);
 }
 
+// A log line dated after the hearing is a plan, not something that happened.
+const future = ({ quote }, now, zone) => when((quote.trim().match(/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d/) || [''])[0].replace(' ', 'T'), zone) > now;
+
 export function checkRuling(r, { files, due, now, zone }) {
   const bad = [];
   const ids = r.checks.map(c => c.order_id);
@@ -18,6 +21,7 @@ export function checkRuling(r, { files, due, now, zone }) {
   for (const c of r.checks) {
     if (!due.some(o => o.id === c.order_id)) bad.push(`checks: ${c.order_id} is not an order whose deadline has passed`);
     if (c.status !== 'unknown' && !holds(files, c)) bad.push(`checks: the quote for ${c.order_id} is not in ${c.file || 'any file'}, word for word`);
+    else if (c.status !== 'unknown' && future(c, now, zone)) bad.push(`checks: the quote for ${c.order_id} is dated after this hearing, so it proves nothing yet`);
   }
   if (r.adjourn) {
     if (!r.note_en || !r.note_zh) bad.push('note: an adjourned court still says one kind sentence in both languages');

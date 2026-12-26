@@ -11,6 +11,7 @@
     "serve": "node src/serve.mjs",
     "demo": "node demo/two-nights.mjs",
     "seed": "node demo/seed.mjs",
+    "evening": "node demo/seed.mjs && node src/court.mjs",
     "test": "node --test"
   },
   "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }

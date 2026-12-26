@@ -36,7 +36,9 @@ No key is ever on the Sprite. Box is reached through its Sprites connector. Clau
        fly sprites automations create -o my-org court nightly \
          --cron '0 20 * * *' --timezone Asia/Taipei \
          --exec --after sleep_if_woken --timeout 20m \
-         -- /bin/sh -c 'cd /home/sprite/court && npm run court >> court.log 2>&1'
+         -- /bin/sh -c 'cd /home/sprite/court && npm run court >> data/court.log 2>&1'
+
+   The live demo runs `npm run evening` instead: it first adds what happened that day in the made-up household, then holds court. The court never sees a log line from the future.
 
 Settings: `COURT_ZONE` (default `Asia/Taipei`), `COURT_FOLDER`, `COURT_MODEL`, `COURT_MODEL_VIA` (`connector` or `claude-code`).
 

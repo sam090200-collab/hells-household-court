@@ -69,7 +69,7 @@ export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Tai
   await writeFile(`${out}/${n}.json`, JSON.stringify(episode));
   await box.write(records, 'docket.json', JSON.stringify(docket, null, 1));
   const past = await readFile(`${out}/index.json`, 'utf8').then(JSON.parse, () => []);
-  await writeFile(`${out}/index.json`, JSON.stringify([...past.filter(e => e.number !== n), { number: n, title: episode.title }]));
+  await writeFile(`${out}/index.json`, JSON.stringify([...past.filter(e => e.number !== n), { number: n, title: episode.title }].sort((a, b) => a.number - b.number)));
   log(`"${episode.title.en}" is filed to Box, with ${ruling.orders.length} order(s) for tomorrow.`);
   return { episode, ruling, docket };
 }
@@ -78,7 +78,7 @@ function verdict({ n, local, ruling: r, checks }) {
   const out = [`# Episode ${n}: ${r.adjourn ? 'Court adjourned' : r.title_en}`, `Held ${local}`];
   if (checks.length) out.push('## Earlier orders', ...checks.map(c => `- ${{ done: 'Done', broken: 'Not done', unknown: 'No proof either way' }[c.status]}: ${c.order.en}${c.quote ? `\n  - ${c.file}: "${c.quote}"` : ''}`));
   if (r.adjourn) out.push(r.note_en, r.note_zh);
-  else out.push('## Charge', r.charge_en, r.charge_zh, '## Tomorrow', ...r.orders.map(o => `- [ ] ${o.en} (${o.zh}), by ${o.due.replace('T', ' ')}`));
+  else out.push('## Charge', r.charge_en, r.charge_zh, '## Exhibits', ...r.exhibits.flatMap(x => x.rows.map(w => `- ${w.source.file}: "${w.source.quote}"`)), '## Tomorrow', ...r.orders.map(o => `- [ ] ${o.en} (${o.zh}), by ${o.due.replace('T', ' ')}`));
   return out.join('\n\n').replace(/\n\n- /g, '\n- ') + '\n';
 }
 

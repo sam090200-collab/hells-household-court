@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { NIGHTS } from '../demo/answers.mjs';
 import { fakeBox } from '../demo/fake-box.mjs';
 import { DOCKET, NIGHT_2 } from '../demo/household.mjs';
+import { soFar } from '../demo/seed.mjs';
 import { twoNights } from '../demo/two-nights.mjs';
 import { Box } from '../src/box.mjs';
 import { holdCourt } from '../src/court.mjs';
@@ -32,6 +33,14 @@ test('an accusation needs a line that is really in the evidence', () => {
   r.checks[2].quote = ' ';
   assert.equal(checkRuling(r, { files: NIGHT_2, due, now, zone }).length, 1);
   assert.deepEqual(checkRuling(ruling, { files: NIGHT_2, due, now, zone }), []);
+});
+
+test('tomorrow is not evidence', () => {
+  const seen = soFar(NIGHT_2['chores.csv'], Date.parse('2026-12-26T20:00+08:00'), zone);
+  assert.match(seen, /2026-12-24 19:05/);
+  assert.doesNotMatch(seen, /2026-12-27/);
+  const early = Date.parse('2026-12-27T19:10+08:00');
+  assert.match(checkRuling(ruling, { files: NIGHT_2, due, now: early, zone }).join(), /1-3 is dated after this hearing/);
 });
 
 test('every overdue order gets an answer, and deadlines are near', () => {
