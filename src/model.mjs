@@ -10,9 +10,11 @@ const MODEL = process.env.COURT_MODEL || 'claude-opus-5-6';
 export async function makeModel(via = process.env.COURT_MODEL_VIA || 'auto') {
   if (via === 'claude-code') return claudeCode;
   try {
-    return viaConnector(await connectorUrl('claude', process.env.CLAUDE_GATEWAY));
+    // "claude" is the billing link, "anthropic" is the same service with an API key.
+    return viaConnector(await connectorUrl(['claude', 'anthropic'], process.env.CLAUDE_GATEWAY));
   } catch (e) {
     if (via === 'connector') throw e;
+    console.log(`No Claude connector (${e.message}) Asking Claude Code instead.`);
     return claudeCode;
   }
 }
@@ -30,6 +32,7 @@ function viaConnector(baseURL) {
       messages: [{ role: 'user', content: prompt }],
       output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
     });
+    console.log(`${r.model}: ${r.usage.input_tokens} tokens in, ${r.usage.output_tokens} out`);
     if (r.stop_reason !== 'end_turn') throw new Error(`Claude stopped early: ${r.stop_reason}`);
     return JSON.parse(r.content.filter(b => b.type === 'text').map(b => b.text).join(''));
   };
