@@ -28,7 +28,7 @@ export const server = (web = 'web', data = process.env.COURT_DATA || 'data', des
         if (path === '/clerk/file') return say(200, { filed: await fileNotes({ box: await desk.box(), root: process.env.COURT_FOLDER || "Hell's Household Court", lines: o.lines, source: o.source, now: Date.now(), zone: process.env.COURT_ZONE || 'Asia/Taipei' }) });
         if (Date.now() - since > DAY) { searches = 0; since = Date.now(); }
         if (searches >= desk.searches) return say(429, { error: 'The clerk has searched enough today.' });
-        if (!Array.isArray(o.pictures) || !o.pictures.length || o.pictures.length > 6 || !o.pictures.every(p => typeof p === 'string' && p.startsWith('/9j/'))) return say(400, { error: 'The clerk takes one to six JPEG pictures.' });
+        if (!Array.isArray(o.pictures) || !o.pictures.length || o.pictures.length > 8 || !o.pictures.every(p => typeof p === 'string' && p.startsWith('/9j/'))) return say(400, { error: 'The clerk takes one to eight JPEG pictures.' });
         searches++;
         return say(200, await lookAt(await desk.model(), o.pictures, o.zh ? 'Traditional Chinese as used in Taiwan' : 'English'));
       }

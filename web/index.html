@@ -48,9 +48,6 @@ body[data-fx=receipt2] #receipt .hot,#calendar .hot,#receipt.now .hot{background
 @media(max-height:760px) and (min-aspect-ratio:115/100){.card{zoom:.78}}
 @media(max-width:600px){#verdict{zoom:.86;bottom:calc(var(--sub,200px)*1.14)}}
 @media(max-height:620px){#verdict{padding:0 20px 44px}#verdict li{padding:4px 0;font-size:17px}}
-#ask{margin-top:14px;min-height:44px;padding:4px 20px 0;border:2px solid #e0a03a;background:#1b0512;font-size:17px}#ask:hover{background:#b30f2e}
-#desk{margin:auto;width:min(480px,92vw);border:0;padding:20px;background:#fff0d6;color:#1b0512;box-shadow:0 0 0 3px #1b0512,0 0 0 9px #e0a03a,0 0 0 12px #1b0512}#desk::backdrop{background:rgba(13,2,16,.72)}#desk h2{font:29px Lime;color:#ffd37a;background:#1b0512;margin:-20px -20px 14px;padding:13px 22px 9px}#note{font:16px/1.45 TCSans,"Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:48px}
-#desk textarea,#desk #lines input{width:100%;font:17px/1.4 TCSans,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1b0512;background:#fffaf0;border:2px solid #7a3a4c;padding:10px;margin-top:10px;resize:vertical}#desk .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#desk .go button{flex:1;min-height:48px;padding:4px 14px 0;background:#1b0512;color:#ffd37a}#desk .go #file{background:#b30f2e;color:#fff3e0}#desk .go button:hover{filter:brightness(1.25)}#desk button:disabled{opacity:.5}#shut{position:absolute;right:8px;top:4px;width:44px;height:44px;font-size:26px}
 </style></head><body>
 <div id="stage"></div>
 <div id="cuts" aria-hidden="true" hidden></div><div id="word" aria-hidden="true" hidden></div><div id="halves" aria-hidden="true" hidden><canvas></canvas><canvas></canvas><div id="slashline"></div></div><div id="flash" aria-hidden="true"></div>
@@ -60,8 +57,7 @@ body[data-fx=receipt2] #receipt .hot,#calendar .hot,#receipt.now .hot{background
 <div class="card" id="receipt"></div>
 <div class="card" id="calendar"></div>
 <div class="card" id="verdict"></div>
-<div id="start"><h1>Hell's Household Court</h1><p class="tc">你的冰箱要告你。今晚八點，地獄開庭。</p><div id="load"><i></i></div><button id="begin" hidden>Play</button><div id="shelf"></div><button id="ask" hidden>Tell the clerk 跟書記官說一句</button></div>
-<dialog id="desk" aria-labelledby="deskh"><h2 id="deskh">The clerk's desk</h2><button id="shut" aria-label="Close">×</button><p id="note" role="status"></p><textarea id="say" rows="2" maxlength="200" aria-label="What happened" placeholder="I folded the laundry. 衣服摺好了。"></textarea><div id="lines" hidden></div><div class="go"><button id="photo">Search a room 搜索令</button><button id="file">File it 存成證據</button></div><input type="file" id="pick" accept="image/*,video/*" multiple hidden></dialog>
+<div id="start"><h1>Hell's Household Court</h1><p class="tc">你的冰箱要告你。今晚八點，地獄開庭。</p><div id="load"><i></i></div><button id="begin" hidden>Play</button><div id="shelf"></div></div>
 <button id="mute" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="w" d="M16 8q3 4 0 8M19 5q5 7 0 14"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
 <div id="ctl"><button id="back" aria-label="Back"><svg viewBox="0 0 20 20"><path d="M17 2v16L6 10zM3 2h3v16H3z"/></svg></button><button id="play" aria-label="Play or pause"><svg class="a" viewBox="0 0 20 20"><path d="M5 1l13 9-13 9z"/></svg><svg class="b" viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button><button id="fwd" aria-label="Next"><svg viewBox="0 0 20 20"><path d="M3 2v16l11-8zM14 2h3v16h-3z"/></svg></button><span id="pos"></span></div>
 <script type="application/json" id="sizes">{"luci": 12806356, "seth": 8424800, "shen": 8915288}</script>

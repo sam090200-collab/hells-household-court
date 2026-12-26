@@ -1,5 +1,17 @@
 // The clerk's desk on the page: say something, or let the clerk search a room. You see every line before it is filed.
-const $ = s => document.querySelector(s), desk = $('#desk'), list = $('#lines'), note = $('#note'), say = $('#say');
+const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e; };
+const css = `
+#ask{margin-top:14px;min-height:44px;padding:4px 20px 0;border:2px solid #e0a03a;background:#1b0512;font-size:17px}#ask:hover{background:#b30f2e}
+#desk{margin:auto;width:min(480px,92vw);border:0;padding:20px;background:#fff0d6;color:#1b0512;box-shadow:0 0 0 3px #1b0512,0 0 0 9px #e0a03a,0 0 0 12px #1b0512}#desk::backdrop{background:rgba(13,2,16,.72)}#desk h2{font:29px Lime;color:#ffd37a;background:#1b0512;margin:-20px -20px 14px;padding:13px 22px 9px}#note{font:16px/1.45 TCSans,"Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:48px}
+#desk textarea,#desk #lines input{width:100%;font:17px/1.4 TCSans,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1b0512;background:#fffaf0;border:2px solid #7a3a4c;padding:10px;margin-top:10px;resize:vertical}#desk .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#desk .go button{flex:1;min-height:48px;padding:4px 14px 0;background:#1b0512;color:#ffd37a}#desk .go #file{background:#b30f2e;color:#fff3e0}#desk .go button:hover{filter:brightness(1.25)}#desk button:disabled{opacity:.5}#shut{position:absolute;right:8px;top:4px;width:44px;height:44px;font-size:26px}
+`;
+const note = el('p', { id: 'note', role: 'status' }), list = el('div', { id: 'lines', hidden: true });
+const say = el('textarea', { id: 'say', rows: 2, maxLength: 200, ariaLabel: 'What happened', placeholder: 'I folded the laundry. 衣服摺好了。' });
+const ask = el('button', { id: 'ask', hidden: true, textContent: 'Tell the clerk 跟書記官說一句' }), shut = el('button', { id: 'shut', ariaLabel: 'Close', textContent: '×' });
+const search = el('button', { textContent: 'Search a room 搜索令' }), file = el('button', { id: 'file', textContent: 'File it 存成證據' });
+const pick = el('input', { type: 'file', id: 'pick', accept: 'image/*,video/*', multiple: true, hidden: true });
+const desk = el('dialog', { id: 'desk', ariaLabel: "The clerk's desk" }, el('h2', { textContent: "The clerk's desk" }), shut, note, say, list, el('div', { className: 'go' }, search, file), pick);
+document.head.append(el('style', { textContent: css })); document.querySelector('#start').append(ask); document.body.append(desk);
 const T = (en, zh) => { note.textContent = ''; note.append(en, document.createElement('br'), zh); };
 let source = 'owner';
 const post = async (path, o) => {
@@ -7,37 +19,50 @@ const post = async (path, o) => {
   if (!r.ok) throw new Error(a.error);
   return a;
 };
-const busy = on => { for (const b of desk.querySelectorAll('button,input,textarea')) b.disabled = on; $('#shut').disabled = false; };
+const busy = on => { for (const b of desk.querySelectorAll('button,input,textarea')) b.disabled = on; shut.disabled = false; };
 const fresh = () => { source = 'owner'; list.replaceChildren(); list.hidden = true; say.hidden = false; say.value = ''; };
 
-fetch('clerk').then(r => r.json()).then(o => { $('#ask').hidden = !o.open; }).catch(() => {});
-$('#ask').onclick = () => { fresh(); T('Tell the clerk what happened. It goes to Box as evidence.', '跟書記官說一句，會存進 Box 當證據。'); desk.showModal(); };
-$('#shut').onclick = () => desk.close();
-$('#photo').onclick = () => $('#pick').click();
+fetch('clerk').then(r => r.json()).then(o => { ask.hidden = !o.open; }).catch(() => {});
+ask.onclick = () => { fresh(); T('Tell the clerk what happened. It goes to Box as evidence.', '跟書記官說一句，會存進 Box 當證據。'); desk.showModal(); };
+shut.onclick = () => desk.close();
+search.onclick = () => pick.click();
 
 // Pictures are made small here first, which also drops the place and time hidden in them.
 const small = (p, w, h) => {
-  const k = Math.min(1, 1100 / Math.max(w, h)), c = document.createElement('canvas');
+  const k = Math.min(1, 1000 / Math.max(w, h)), c = document.createElement('canvas');
   c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(p, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', .8).split(',')[1];
 };
 const until = (e, ok) => new Promise((yes, no) => { e.addEventListener(ok, yes, { once: true }); e.addEventListener('error', () => no(new Error('This film cannot be opened here. Try photos.')), { once: true }); setTimeout(() => no(new Error('This film takes too long to open. Try photos.')), 20000); });
-// A film never leaves this page: six stills are taken from it.
+// How sharp a picture is, so that a blurred still is never the one that gets sent.
+const sharp = v => {
+  const c = document.createElement('canvas'), w = c.width = 160, h = c.height = 90, x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data; let sum = 0;
+  for (let i = 4 * w; i + 4 < d.length; i += 4) sum += Math.abs(d[i + 1] - d[i + 5]) + Math.abs(d[i + 1] - d[i + 1 - 4 * w]);
+  return sum;
+};
+// A film never leaves this page: it is cut in eight parts, and the sharpest of three stills from each part goes to the clerk.
+const STILLS = 8, TRIES = 3;
 const stills = async f => {
-  const v = document.createElement('video'), out = []; v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(f);
+  const v = document.createElement('video'), out = [], go = async t => { const there = until(v, 'seeked'); v.currentTime = t; await there; };
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; const ready = until(v, 'loadeddata'); v.src = URL.createObjectURL(f);
   try {
-    await until(v, 'loadeddata');
-    if (!Number.isFinite(v.duration)) { v.currentTime = 1e9; await until(v, 'seeked'); }
+    await ready;
+    if (!Number.isFinite(v.duration)) await go(1e9);
     const d = v.duration; if (d > 61) throw new Error('One minute of film at most.');
-    for (let i = 0; i < 6; i++) { v.currentTime = d * (i + .5) / 6; await until(v, 'seeked'); out.push(small(v, v.videoWidth, v.videoHeight)); }
+    for (let i = 0; i < STILLS; i++) {
+      let best = -1, jpeg;
+      for (let j = 0; j < TRIES; j++) { await go(d * (i + (j + .5) / TRIES) / STILLS); const k = sharp(v); if (k > best) { best = k; jpeg = small(v, v.videoWidth, v.videoHeight); } }
+      out.push(jpeg);
+    }
     return out;
   } finally { URL.revokeObjectURL(v.src); }
 };
-$('#pick').onchange = async e => {
+pick.onchange = async e => {
   const all = [...e.target.files]; e.target.value = ''; if (!all.length) return;
   busy(true); T('The clerk is searching the room...', '書記官正在搜查現場……');
   try {
-    const film = all.find(f => f.type.startsWith('video/')), pictures = film ? await stills(film) : await Promise.all(all.slice(0, 6).map(async f => { const p = await createImageBitmap(f); return small(p, p.width, p.height); }));
+    const film = all.find(f => f.type.startsWith('video/')), pictures = film ? await stills(film) : await Promise.all(all.slice(0, STILLS).map(async f => { const p = await createImageBitmap(f); return small(p, p.width, p.height); }));
     const a = await post('clerk/look', { pictures, zh: navigator.language.startsWith('zh') });
     if (a.problem || !a.lines.length) {
       const [en, zh] = { person: ['The court tries things, not people. Leave people out of the picture.', '本庭只審東西，不審人。請不要拍到人。'], private: ['The clerk looked away. That is private.', '這是私人資料，書記官沒有記下來。'] }[a.problem] || ['Too blurry to swear to. Try again.', '看不清楚，請再拍一張。'];
@@ -50,7 +75,7 @@ $('#pick').onchange = async e => {
   } catch (x) { T(x.message || 'That did not work.', '沒有成功，請再試一次。'); }
   busy(false);
 };
-$('#file').onclick = async () => {
+file.onclick = async () => {
   const lines = (source === 'photo' ? [...list.children].map(i => i.value) : [say.value]).map(s => s.trim()).filter(Boolean);
   if (!lines.length) return T('Nothing to write down yet.', '還沒有內容。');
   busy(true); T('Filing...', '存檔中……');
