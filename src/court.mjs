@@ -5,7 +5,7 @@ import { Box } from './box.mjs';
 import { connectorUrl } from './gateway.mjs';
 import { makeModel } from './model.mjs';
 import { CLERK, JUDGE } from './prompts.mjs';
-import { checkRuling, when } from './rules.mjs';
+import { checkRuling, nextHearing, when } from './rules.mjs';
 import { script } from './script.mjs';
 import { adjourned, stage } from './stage.mjs';
 
@@ -24,19 +24,19 @@ async function ask(model, { system, schema }, prompt, check, log) {
   throw new Error(`No usable answer after three tries: ${problems.join('; ')}`);
 }
 
-export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Taipei', root = "Hell's Household Court", out = 'data/episodes', log = console.log }) {
+export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Taipei', hours = [20], root = "Hell's Household Court", out = 'data/episodes', log = console.log }) {
   const home = await box.folder('0', root), evidence = await box.folder(home, 'Evidence'), records = await box.folder(home, 'Court records');
   const local = new Intl.DateTimeFormat('sv-SE', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' }).format(now);
 
   const kept = await box.find(records, 'docket.json', 'file');
   const docket = kept ? JSON.parse(await box.read(kept.id)) : { episodes: [], orders: [] };
-  const open = docket.orders.filter(o => o.status === 'open'), due = open.filter(o => when(o.due, zone) <= now), n = docket.episodes.length + 1;
-  log(`Night ${n}, ${local}. Orders to check: ${due.length}.`);
+  const open = docket.orders.filter(o => o.status === 'open'), due = open.filter(o => when(o.due, zone) <= now), n = docket.episodes.length + 1, next = nextHearing(now, hours, zone);
+  log(`Hearing ${n}, ${local}. Next: ${next}. Orders to check: ${due.length}.`);
 
   const items = (await box.list(evidence)).filter(i => i.type === 'file' && TEXT.test(i.name) && i.size <= MAX_FILE);
   if (!items.length) throw new Error(`There is no evidence yet. Put some text files in "${root}/Evidence" in Box.`);
   const byName = new Map(items.map(i => [i.name, i]));
-  const context = `Hearing: ${local} (${zone})\nOpen orders:\n${JSON.stringify(open.map(({ id, en, due, proof }) => ({ id, en, due, proof })))}\nRecent cases:\n${JSON.stringify(docket.episodes.slice(-5))}`;
+  const context = `Hearing: ${local} (${zone})\nNext hearing: ${next}\nOpen orders:\n${JSON.stringify(open.map(({ id, en, due, proof }) => ({ id, en, due, proof })))}\nRecent cases:\n${JSON.stringify(docket.episodes.slice(-9))}`;
 
   const pull = await ask(model, CLERK, `${context}\n\nFiles in Box:\n${items.map(i => `${i.name} (${i.size} bytes, changed ${i.modified_at})`).join('\n')}`,
     a => [...(a.files.length ? [] : ['files: choose at least one']), ...a.files.filter(f => !byName.has(f)).map(f => `files: there is no ${f}`)], log);
@@ -46,7 +46,7 @@ export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Tai
 
   const shown = Object.entries(files).map(([f, t]) => `<evidence file=${JSON.stringify(f)}>\n${t.replaceAll('</evidence', '<\\/evidence')}\n</evidence>`).join('\n');
   const ruling = await ask(model, JUDGE, `${context}\nOrders whose deadline has passed: ${due.map(o => o.id).join(', ') || 'none'}\n\n${shown}`,
-    a => checkRuling(a, { files, due, now, zone }), log);
+    a => checkRuling(a, { files, due, now, zone, next }), log);
   const checks = ruling.checks.map(c => ({ ...c, order: due.find(o => o.id === c.order_id) }));
   for (const c of checks) log(`  ${c.order_id} ${c.status}: ${c.order.en}${c.quote ? `  <- ${c.file}: "${c.quote}"` : ''}`);
 
@@ -60,7 +60,7 @@ export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Tai
   ruling.orders.forEach((o, i) => docket.orders.push({ id: `${n}-${i + 1}`, ...o, status: 'open' }));
   docket.episodes.push({ n, held: local, title: episode.title.en, accuser: ruling.adjourn ? null : ruling.accuser });
 
-  // The docket goes last: if anything before it fails, tonight can simply be run again.
+  // The docket goes last: if anything before it fails, this hearing can simply be run again.
   await box.write(records, `episode-${pad(n)}.json`, JSON.stringify(episode, null, 1));
   await box.write(records, `verdict-${pad(n)}.md`, verdict({ n, local, ruling, checks }));
   await mkdir(out, { recursive: true });
@@ -68,7 +68,7 @@ export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Tai
   await box.write(records, 'docket.json', JSON.stringify(docket, null, 1));
   const past = await readFile(`${out}/index.json`, 'utf8').then(JSON.parse, () => []);
   await writeFile(`${out}/index.json`, JSON.stringify([...past.filter(e => e.number !== n), { number: n, title: episode.title }].sort((a, b) => a.number - b.number)));
-  log(`"${episode.title.en}" is filed to Box, with ${ruling.orders.length} order(s) for tomorrow.`);
+  log(`"${episode.title.en}" is filed to Box, with ${ruling.orders.length} order(s) before the next hearing.`);
   return { episode, ruling, docket };
 }
 
@@ -76,11 +76,12 @@ function verdict({ n, local, ruling: r, checks }) {
   const out = [`# Episode ${n}: ${r.adjourn ? 'Court adjourned' : r.title_en}`, `Held ${local}`];
   if (checks.length) out.push('## Earlier orders', ...checks.map(c => `- ${{ done: 'Done', broken: 'Not done', unknown: 'No proof either way' }[c.status]}: ${c.order.en}${c.quote ? `\n  - ${c.file}: "${c.quote}"` : ''}`));
   if (r.adjourn) out.push(r.note_en, r.note_zh);
-  else out.push('## Charge', r.charge_en, r.charge_zh, '## Exhibits', ...r.exhibits.flatMap(x => x.rows.map(w => `- ${w.source.file}: "${w.source.quote}"`)), '## Tomorrow', ...r.orders.map(o => `- [ ] ${o.en} (${o.zh}), by ${o.due.replace('T', ' ')}`));
+  else out.push('## Charge', r.charge_en, r.charge_zh, '## Exhibits', ...r.exhibits.flatMap(x => x.rows.map(w => `- ${w.source.file}: "${w.source.quote}"`)), '## Before the next hearing', ...r.orders.map(o => `- [ ] ${o.en} (${o.zh}), by ${o.due.replace('T', ' ')}`));
   return out.join('\n\n').replace(/\n\n- /g, '\n- ') + '\n';
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const box = new Box(await connectorUrl('box', process.env.BOX_GATEWAY));
-  await holdCourt({ box, model: await makeModel(), zone: process.env.COURT_ZONE, root: process.env.COURT_FOLDER });
+  const hours = (process.env.COURT_HOURS || '20').split(',').map(Number).sort((a, b) => a - b);
+  await holdCourt({ box, model: await makeModel(), hours, zone: process.env.COURT_ZONE, root: process.env.COURT_FOLDER });
 }

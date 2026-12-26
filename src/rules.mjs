@@ -13,10 +13,16 @@ export function when(due, zone) {
   return guess - (Date.parse(at.replace(' ', 'T') + 'Z') - guess);
 }
 
+// The next time the court sits. A hearing less than two hours away is too close to give anyone something to do.
+export function nextHearing(now, hours, zone) {
+  const day = t => new Intl.DateTimeFormat('sv-SE', { timeZone: zone, dateStyle: 'short' }).format(t);
+  for (const d of [0, 1, 2]) for (const h of hours) { const due = `${day(now + d * 864e5)}T${String(h).padStart(2, '0')}:00`; if (when(due, zone) >= now + 2 * 3600e3) return due; }
+}
+
 // A log line dated after the hearing is a plan, not something that happened.
 const future = ({ quote }, now, zone) => when((quote.trim().match(/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d/) || [''])[0].replace(' ', 'T'), zone) > now;
 
-export function checkRuling(r, { files, due, now, zone }) {
+export function checkRuling(r, { files, due, now, zone, next = nextHearing(now, [20], zone) }) {
   const bad = [];
   const ids = r.checks.map(c => c.order_id);
   for (const o of due) if (ids.filter(i => i === o.id).length !== 1) bad.push(`checks: order ${o.id} must appear exactly once`);
@@ -42,7 +48,7 @@ export function checkRuling(r, { files, due, now, zone }) {
   if (r.orders.length < 1 || r.orders.length > 3) bad.push('orders: give one to three');
   r.orders.forEach((o, i) => {
     const t = when(o.due, zone);
-    if (!(t > now && t <= now + 36 * 3600e3)) bad.push(`orders[${i}].due: use YYYY-MM-DDTHH:MM, after the hearing and within 36 hours`);
+    if (!(t > now && t <= when(next, zone) - 30 * 60e3)) bad.push(`orders[${i}].due: use YYYY-MM-DDTHH:MM, after this hearing and at least 30 minutes before the next one, ${next}`);
     if (o.en.length > 80) bad.push(`orders[${i}].en: 80 characters at most`);
   });
   for (const k of SAYS) {

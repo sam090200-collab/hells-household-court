@@ -53,29 +53,80 @@ export const DOCKET = {
   ],
 };
 
-// The whole week, for the live demo. The seeder only puts in Box what has already happened by the time it runs.
+// The whole contest week, for the live demo, with something going on between any two hearings.
+// The seeder only puts in Box what has already happened by the time it runs.
 export const WEEK = {
   ...NIGHT_2,
-  'fridge-log.csv': NIGHT_2['fridge-log.csv'] + `2026-12-28 18:40,Milk 1 carton,new carton put in fridge
+  'fridge-log.csv': NIGHT_2['fridge-log.csv'] + `2026-12-27 12:15,Lemon half,put in fridge without a wrap
+2026-12-28 07:20,Lemon half,starting to dry out
+2026-12-28 18:40,Milk 1 carton,new carton put in fridge
 2026-12-29 07:35,Milk 1 carton,opened
+2026-12-29 13:05,Fridge door,left open for 11 min
+2026-12-30 12:50,Lemon half,now hard enough to roll
 2026-12-30 21:10,Leftover hotpot,put in fridge without a lid
 2026-12-31 08:05,Leftover hotpot,still without a lid
+2026-12-31 12:30,Lemon half,thrown away
 2027-01-01 12:20,Leftover hotpot,eaten and pot washed
+2027-01-01 18:45,Milk 1 carton,finished and carton rinsed
 `,
-  'chores.csv': NIGHT_2['chores.csv'] + `2026-12-28 08:20,Treadmill,0 items on it
+  'kitchen-log.csv': `when,place,what the kitchen camera saw
+2026-12-26 21:30,Sink,1 mug and 2 plates
+2026-12-27 07:45,Sink,3 mugs and 2 plates
+2026-12-27 13:10,Sink,3 mugs and 4 plates
+2026-12-27 22:05,Sink,empty and wiped
+2026-12-28 13:20,Counter,1 cereal box open and no clip
+2026-12-29 07:40,Counter,1 cereal box still open
+2026-12-29 21:15,Sink,1 frying pan left to soak
+2026-12-30 07:30,Sink,1 frying pan still soaking
+2026-12-30 13:30,Sink,1 frying pan still soaking and the water is cold
+2026-12-31 07:50,Sink,1 frying pan washed and hung up
+2026-12-31 13:15,Counter,1 cereal box closed with a clip
+2027-01-01 13:40,Sink,6 cups and 1 cake plate
+2027-01-01 21:30,Sink,empty
+`,
+  'chores.csv': NIGHT_2['chores.csv'] + `2026-12-27 13:30,Hallway,1 wet umbrella left open on the floor
+2026-12-28 08:20,Treadmill,0 items on it
+2026-12-28 13:45,Hallway,1 umbrella still open and now dry
+2026-12-29 07:55,Hallway,3 empty delivery boxes by the door
 2026-12-29 22:15,Treadmill,1 towel placed on handle
+2026-12-30 13:05,Hallway,5 empty delivery boxes by the door
 2026-12-30 19:40,Treadmill,1 towel and 3 socks on it
+2026-12-31 13:40,Hallway,0 boxes and umbrella folded
 2026-12-31 19:30,Treadmill,1 towel and 3 socks still on it
+2027-01-01 07:40,Hallway,1 string of lights still blinking
 2027-01-01 10:05,Treadmill,0 items on it
 `,
-  'calendar.txt': NIGHT_2['calendar.txt'] + `2026-12-29 Tue  Pick up parcel (moved 3 times)
+  'plants.csv': `when,plant,what the soil sensor said
+2026-12-12 09:00,Fern on the windowsill,watered
+2026-12-26 09:00,Fern on the windowsill,dry for 6 days
+2026-12-28 09:00,Fern on the windowsill,dry for 8 days
+2026-12-30 09:00,Fern on the windowsill,dry for 10 days
+2026-12-31 18:05,Fern on the windowsill,watered
+`,
+  'phone-stats.csv': `when,what,count
+2026-12-26 09:00,Browser tabs open,63
+2026-12-27 12:30,Browser tabs open,71
+2026-12-27 21:10,Reminder: change the hallway light bulb,snoozed 9 times
+2026-12-28 12:30,Screenshots never looked at again,412
+2026-12-29 12:30,Browser tabs open,88
+2026-12-30 21:10,Reminder: change the hallway light bulb,snoozed 14 times
+2026-12-31 12:30,Browser tabs open,4
+2027-01-01 12:30,Reminder: change the hallway light bulb,marked done
+`,
+  'calendar.txt': NIGHT_2['calendar.txt'] + `2026-12-28 Mon  12:30-12:40  Find the lid for the hotpot (moved 2 times)
+2026-12-29 Tue  Pick up parcel (moved 3 times)
 2026-12-30 Wed  20:30-23:00  Rename the spice rack
-2026-12-31 Thu  18:00-18:10  Water the fern
+2026-12-31 Thu  18:00-18:10  Water the fern (moved 5 times)
+2027-01-01 Fri  15:00-17:00  Rank all the mugs
 `,
   'messages.csv': NIGHT_2['messages.csv'] + `2026-12-25 09:00,Building office,me,"Your parcel is at the front desk."
+2026-12-27 11:05,Library,me,"Your book 'Finishing Things' is due back on 30 December."
 2026-12-28 09:00,Building office,me,"Your parcel is still at the front desk. It has started to feel like staff."
 2026-12-28 12:36,Mom,me,"So good to hear you! Sending the scarf tomorrow."
 2026-12-29 18:22,Building office,me,"Parcel collected. The front desk misses it already."
+2026-12-30 10:00,Library,me,"Your book 'Finishing Things' is due back today."
+2026-12-31 10:00,Library,me,"Your book 'Finishing Things' is one day late. No fine. Just disappointment."
+2027-01-01 10:20,Mom,me,"Did the scarf arrive? Send a picture!"
 `,
   'calls.csv': `when,who,direction,length
 2026-11-30 19:05,Mom,incoming,4 min

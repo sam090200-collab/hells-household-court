@@ -5,12 +5,12 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { NIGHTS } from '../demo/answers.mjs';
 import { fakeBox } from '../demo/fake-box.mjs';
-import { DOCKET, NIGHT_2 } from '../demo/household.mjs';
-import { soFar } from '../demo/seed.mjs';
+import { DOCKET, NIGHT_2, WEEK } from '../demo/household.mjs';
+import { soFar, todoApp } from '../demo/seed.mjs';
 import { twoNights } from '../demo/two-nights.mjs';
 import { Box } from '../src/box.mjs';
 import { holdCourt } from '../src/court.mjs';
-import { checkRuling, checkScript, when } from '../src/rules.mjs';
+import { checkRuling, checkScript, nextHearing, when } from '../src/rules.mjs';
 import { script } from '../src/script.mjs';
 import { server } from '../src/serve.mjs';
 
@@ -48,6 +48,19 @@ test('tomorrow is not evidence', () => {
 test('every overdue order gets an answer, and deadlines are near', () => {
   const r = copy(ruling); r.checks.pop(); r.orders[0].due = '2026-12-27T19:00'; r.orders[1].due = 'soon';
   assert.equal(checkRuling(r, { files: NIGHT_2, due, now, zone }).length, 3);
+});
+
+test('three hearings a day: orders end before the next one, and the owner answers them', () => {
+  const at = t => Date.parse(`2026-12-${t}+08:00`), hours = [8, 14, 20];
+  assert.deepEqual(['27T08:00', '27T14:01', '27T20:02', '27T19:50'].map(t => nextHearing(at(t), hours, zone)), ['2026-12-27T14:00', '2026-12-27T20:00', '2026-12-28T08:00', '2026-12-28T08:00']);
+  const r = copy(ruling); r.orders[0].due = '2026-12-28T07:30'; r.orders[1].due = '2026-12-28T07:45';
+  assert.match(checkRuling(r, { files: NIGHT_2, due, now, zone, next: '2026-12-28T08:00' }).join(), /^orders\[1\]\.due/);
+  const app = todoApp(due, zone); assert.match(app, /2026-12-27 08:55,"Pour out/); assert.match(app, /2026-12-27 19:10,"Take the laundry off the treadmill",put off/);
+  assert.doesNotMatch(soFar(app, at('27T19:05'), zone), /laundry/);
+  for (let t = at('26T20:00'); t < Date.parse('2027-01-01T20:00+08:00'); t = when(nextHearing(t, hours, zone), zone)) {
+    const next = when(nextHearing(t, hours, zone), zone), size = u => Object.values(WEEK).map(f => soFar(f, u, zone).length).reduce((a, b) => a + b);
+    assert.ok(size(next) > size(t), `nothing happens before ${new Date(next).toISOString()}`);
+  }
 });
 
 test('deadlines are read in the household time zone', () => {

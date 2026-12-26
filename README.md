@@ -38,9 +38,11 @@ No key is ever on the Sprite. Box is reached through its Sprites connector. Clau
          --exec --after sleep_if_woken --timeout 20m \
          -- /bin/sh -c 'cd /home/sprite/court && npm run court >> data/court.log 2>&1'
 
-   The live demo runs `npm run evening` instead: it first adds what happened that day in the made-up household, then holds court. The court never sees a log line from the future.
+   The live demo runs `npm run evening` instead: it first adds what happened since the last hearing in the made-up household, including what its owner did about the court's orders in a to-do app, then holds court. The court never sees a log line from the future.
 
-Settings: `COURT_ZONE` (default `Asia/Taipei`), `COURT_FOLDER`, `COURT_MODEL`, `COURT_MODEL_VIA` (`connector` or `claude-code`).
+To sit more often, put every hour in both places: `--cron '0 8,14,20 * * *'` and `COURT_HOURS=8,14,20`. Each hearing then gives orders that end before the next one.
+
+Settings: `COURT_HOURS` (default `20`), `COURT_ZONE` (default `Asia/Taipei`), `COURT_FOLDER`, `COURT_MODEL`, `COURT_MODEL_VIA` (`connector` or `claude-code`).
 
 ## Made of
 

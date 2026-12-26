@@ -11,8 +11,17 @@ export const soFar = (text, now, zone) => text.split('\n').filter(line => {
   return !stamp || when(`${stamp[1]}T${stamp[2]}`, zone) <= now;
 }).join('\n');
 
+// The made-up owner's to-do app. It answers the court's own orders: some get ticked off, some get put off, and now and
+// then the owner forgets to open the app, so the court has to say it does not know.
+const HABIT = ['ticked off', 'ticked off', 'put off again, not done', 'ticked off', ''];
+export const todoApp = (orders, zone) => 'when,task,what happened in the app\n' + orders.map((o, i) => {
+  const what = HABIT[i % HABIT.length], at = when(o.due, zone) + (what === 'ticked off' ? -5 : 10) * 60e3;
+  return what && `${new Intl.DateTimeFormat('sv-SE', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' }).format(at)},"${o.en.replaceAll('"', "'")}",${what}\n`;
+}).join('');
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const box = new Box(await connectorUrl('box', process.env.BOX_GATEWAY)), zone = process.env.COURT_ZONE || 'Asia/Taipei';
-  const evidence = await box.folder(await box.folder('0', process.env.COURT_FOLDER || "Hell's Household Court"), 'Evidence');
-  for (const [name, text] of Object.entries(WEEK)) { await box.write(evidence, name, soFar(text, Date.now(), zone)); console.log('Box <-', name); }
+  const home = await box.folder('0', process.env.COURT_FOLDER || "Hell's Household Court"), evidence = await box.folder(home, 'Evidence');
+  const docket = await box.find(await box.folder(home, 'Court records'), 'docket.json', 'file'), orders = docket ? JSON.parse(await box.read(docket.id)).orders : [];
+  for (const [name, text] of Object.entries({ ...WEEK, 'todo-app.csv': todoApp(orders, zone) })) { await box.write(evidence, name, soFar(text, Date.now(), zone)); console.log('Box <-', name); }
 }
