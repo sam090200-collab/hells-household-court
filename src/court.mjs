@@ -31,8 +31,8 @@ export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Tai
   const kept = await box.find(records, 'docket.json', 'file');
   const docket = kept ? JSON.parse(await box.read(kept.id)) : { episodes: [], orders: [] };
   const open = docket.orders.filter(o => o.status === 'open'), due = open.filter(o => when(o.due, zone) <= now), n = docket.episodes.length + 1, next = nextHearing(now, hours, zone);
-  // The same lead never comes back before the other two have had their turn.
-  const resting = [...new Set(docket.episodes.slice(-2).map(e => e.accuser).filter(Boolean))];
+  // The same lead never comes back before four others have had their turn.
+  const resting = [...new Set(docket.episodes.slice(-4).map(e => e.accuser).filter(Boolean))];
   log(`Hearing ${n}, ${local}. Next: ${next}. Orders to check: ${due.length}.`);
 
   const items = (await box.list(evidence)).filter(i => i.type === 'file' && TEXT.test(i.name) && i.size <= MAX_FILE);
@@ -47,20 +47,20 @@ export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Tai
   log(`Pulled from Box: ${Object.keys(files).join(', ')}`);
 
   const shown = Object.entries(files).map(([f, t]) => `<evidence file=${JSON.stringify(f)}>\n${t.replaceAll('</evidence', '<\\/evidence')}\n</evidence>`).join('\n');
-  const ruling = await ask(model, JUDGE, `${context}\nOrders whose deadline has passed: ${due.map(o => o.id).join(', ') || 'none'}\n\n${shown}`,
-    a => checkRuling(a, { files, due, now, zone, next, resting }), log);
+  const ruling = fullWidth(await ask(model, JUDGE, `${context}\nOrders whose deadline has passed: ${due.map(o => o.id).join(', ') || 'none'}\n\n${shown}`,
+    a => checkRuling(a, { files, due, now, zone, next, resting }), log));
   const checks = ruling.checks.map(c => ({ ...c, order: due.find(o => o.id === c.order_id) }));
   for (const c of checks) log(`  ${c.order_id} ${c.status}: ${c.order.en}${c.quote ? `  <- ${c.file}: "${c.quote}"` : ''}`);
 
   let episode;
   if (ruling.adjourn) episode = adjourned({ n, ruling });
   else {
-    episode = stage({ n, ruling, script: script({ n, ruling, checks }) });
+    episode = stage({ n, ruling, script: script({ n, ruling, checks, times: docket.episodes.filter(e => e.accuser === ruling.accuser).length }) });
   }
 
   for (const c of checks) Object.assign(c.order, { status: c.status, checked: local, file: c.file, quote: c.quote });
   ruling.orders.forEach((o, i) => docket.orders.push({ id: `${n}-${i + 1}`, ...o, status: 'open' }));
-  docket.episodes.push({ n, held: local, title: episode.title.en, accuser: ruling.adjourn ? null : ruling.accuser });
+  docket.episodes.push({ n, held: local, title: episode.title.en, accuser: ruling.adjourn ? null : ruling.accuser, exhibits: ruling.exhibits.flatMap(x => x.rows.map(w => w.source.quote)) });
 
   // The docket goes last: if anything before it fails, this hearing can simply be run again.
   await box.write(records, `episode-${pad(n)}.json`, JSON.stringify(episode, null, 1));
@@ -73,6 +73,10 @@ export async function holdCourt({ box, model, now = Date.now(), zone = 'Asia/Tai
   log(`"${episode.title.en}" is filed to Box, with ${ruling.orders.length} order(s) before the next hearing.`);
   return { episode, ruling, docket };
 }
+
+// Chinese text gets Chinese punctuation, whichever kind the model typed.
+const WIDE = { ',': '，', '!': '！', '?': '？', ':': '：', ';': '；' };
+const fullWidth = (x, zh) => typeof x === 'string' ? (zh ? x.replace(/(?<=[\u4e00-\u9fff」）])[,!?:;]/g, c => WIDE[c]) : x) : Array.isArray(x) ? x.map(v => fullWidth(v, zh)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, fullWidth(v, zh || k.endsWith('zh'))])) : x;
 
 function verdict({ n, local, ruling: r, checks }) {
   const out = [`# Episode ${n}: ${r.adjourn ? 'Court adjourned' : r.title_en}`, `Held ${local}`];

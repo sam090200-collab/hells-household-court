@@ -12,6 +12,8 @@ import { Box } from '../src/box.mjs';
 import { holdCourt } from '../src/court.mjs';
 import { checkRuling, checkScript, nextHearing, when } from '../src/rules.mjs';
 import { script } from '../src/script.mjs';
+import { STAND, WITNESSES } from '../src/witnesses.mjs';
+import { stage } from '../src/stage.mjs';
 import { server } from '../src/serve.mjs';
 
 const tmp = () => mkdtemp(join(tmpdir(), 'court-')), quiet = () => {}, copy = structuredClone;
@@ -65,9 +67,8 @@ test('three hearings a day: orders end before the next one, and the owner answer
 
 test('three hearings in a day have three leads and share no lines of the leads', () => {
   assert.match(checkRuling(ruling, { files: NIGHT_2, due, now, zone, resting: ['treadmill', 'milk'] }).join(), /^accuser: treadmill/);
-  const day = ['milk', 'treadmill', 'phone', 'milk', 'treadmill', 'phone'].map((accuser, i) => script({ n: i + 3, ruling: { ...ruling, accuser }, checks: [] }).lines.filter(l => !Object.values(ruling.says).some(s => s.en === l.en)).map(l => l.en));
+  const day = ['milk', 'treadmill', 'phone', 'pot', 'wine', 'snack'].map((accuser, i) => script({ n: i + 3, ruling: { ...ruling, accuser }, checks: [] }).lines.filter(l => !Object.values(ruling.says).some(s => s.en === l.en)).map(l => l.en));
   for (const [i, j] of [[0, 1], [0, 2], [1, 2], [3, 4], [3, 5], [4, 5]]) assert.deepEqual(day[i].filter(l => day[j].includes(l)), [], `hearings ${i} and ${j}`);
-  assert.equal(new Set([day[0], day[3]].map(d => d[0])).size, 2);
 });
 
 test('deadlines are read in the household time zone', () => {
@@ -77,7 +78,12 @@ test('deadlines are read in the household time zone', () => {
 });
 
 test('every script keeps to the stage rules, whoever accuses', () => {
-  for (const accuser of ['milk', 'treadmill', 'phone']) for (let n = 1; n <= 12; n++) assert.deepEqual(checkScript(script({ n, ruling: { ...ruling, accuser }, checks }), { accuser }), [], `${accuser}, night ${n}`);
+  for (const accuser in WITNESSES) for (let n = 1; n <= 12; n++) {
+    const s = script({ n, ruling: { ...ruling, accuser }, checks, times: n }), who = new Set(s.lines.map(l => l.who));
+    assert.deepEqual(checkScript(s, { accuser }), [], `${accuser}, hearing ${n}`);
+    assert.equal(STAND.filter(w => who.has(w)).length, 1, 'one witness on the stand');
+    for (const l of stage({ n, ruling: { ...ruling, accuser }, script: s }).lines) for (const c of l.cuts || []) for (const [w] of c.who) assert.ok(!STAND.includes(w) || who.has(w), `${w} is in a close-up but not in court`);
+  }
   const s = script({ n: 1, ruling, checks }); s.lines.find(l => l.move === 'guilty').who = 'kro';
   assert.equal(checkScript(s, ruling).length, 1);
 });

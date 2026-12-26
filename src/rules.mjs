@@ -36,7 +36,7 @@ export function checkRuling(r, { files, due, now, zone, next = nextHearing(now, 
     if (r.orders.length || r.exhibits.length) bad.push('orders: an adjourned court gives no orders and shows no exhibits');
     return bad;
   }
-  if (resting.includes(r.accuser)) bad.push(`accuser: ${r.accuser} was the lead in one of the last two hearings, choose another and build the case around it`);
+  if (resting.includes(r.accuser)) bad.push(`accuser: ${r.accuser} was the lead in one of the last hearings, choose another and build the case around it`);
   if (r.exhibits.length !== 2) bad.push('exhibits: there must be exactly two');
   r.exhibits.forEach((x, i) => {
     if (x.rows.length < 2 || x.rows.length > 4) bad.push(`exhibits[${i}]: 2 to 4 rows`);

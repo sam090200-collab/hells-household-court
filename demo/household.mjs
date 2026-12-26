@@ -57,10 +57,15 @@ export const DOCKET = {
 // The seeder only puts in Box what has already happened by the time it runs.
 export const WEEK = {
   ...NIGHT_2,
-  'fridge-log.csv': NIGHT_2['fridge-log.csv'] + `2026-12-27 12:15,Lemon half,put in fridge without a wrap
+  'fridge-log.csv': NIGHT_2['fridge-log.csv'].replace('2026-12-26 07:58', `2026-12-21 20:40,Leftover fried noodles,put in fridge under cling film
+2026-12-24 08:10,Leftover fried noodles,moved behind the jam
+2026-12-26 07:55,Leftover fried noodles,something green on top
+2026-12-26 07:58`) + `2026-12-27 12:15,Lemon half,put in fridge without a wrap
 2026-12-28 07:20,Lemon half,starting to dry out
+2026-12-28 13:10,Leftover fried noodles,still behind the jam
 2026-12-28 18:40,Milk 1 carton,new carton put in fridge
 2026-12-29 07:35,Milk 1 carton,opened
+2026-12-29 07:36,Leftover fried noodles,thrown away and bowl washed
 2026-12-29 13:05,Fridge door,left open for 11 min
 2026-12-30 12:50,Lemon half,now hard enough to roll
 2026-12-30 21:10,Leftover hotpot,put in fridge without a lid
@@ -70,16 +75,28 @@ export const WEEK = {
 2027-01-01 18:45,Milk 1 carton,finished and carton rinsed
 `,
   'kitchen-log.csv': `when,place,what the kitchen camera saw
-2026-12-26 21:30,Sink,1 mug and 2 plates
-2026-12-27 07:45,Sink,3 mugs and 2 plates
-2026-12-27 13:10,Sink,3 mugs and 4 plates
-2026-12-27 22:05,Sink,empty and wiped
+2026-12-18 20:15,Counter,1 bottle of red wine opened and 1 spoonful used for sauce
+2026-12-22 23:10,Sofa,1 bag of crisps opened
+2026-12-22 23:55,Counter,same bag of crisps still open and no clip
+2026-12-23 19:30,Stove,1 soup pot in use
+2026-12-23 21:40,Sink,1 soup pot left to soak
+2026-12-24 21:00,Sink,1 soup pot still soaking
+2026-12-25 09:30,Drawer,6 bag clips never used
+2026-12-26 08:20,Sink,1 soup pot still soaking and the water is cold
+2026-12-26 21:30,Sink,1 soup pot and 1 mug and 2 plates
+2026-12-27 07:45,Sink,1 soup pot and 3 mugs and 2 plates
+2026-12-27 13:10,Counter,1 bottle of red wine with 9 days of dust
+2026-12-27 22:05,Sink,soup pot scrubbed and sink empty
+2026-12-28 07:30,Counter,crisps still open and now soft
 2026-12-28 13:20,Counter,1 cereal box open and no clip
+2026-12-28 21:30,Counter,crisps thrown away
 2026-12-29 07:40,Counter,1 cereal box still open
 2026-12-29 21:15,Sink,1 frying pan left to soak
 2026-12-30 07:30,Sink,1 frying pan still soaking
 2026-12-30 13:30,Sink,1 frying pan still soaking and the water is cold
+2026-12-30 21:20,Counter,1 bag of peanuts opened and no clip
 2026-12-31 07:50,Sink,1 frying pan washed and hung up
+2026-12-31 13:05,Counter,wine poured into a stew
 2026-12-31 13:15,Counter,1 cereal box closed with a clip
 2027-01-01 13:40,Sink,6 cups and 1 cake plate
 2027-01-01 21:30,Sink,empty

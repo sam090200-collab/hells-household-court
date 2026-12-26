@@ -1,13 +1,15 @@
 // Turns a script into shots, cuts and cues for the courtroom player.
-const SHOT = { luci: 'judge', seth: 'seth', kro: 'kro', shen: 'shen', milk: 'milk', phone: 'phone', treadmill: 'treadmill' };
-const TONE = { luci: 'red', seth: 'teal', kro: 'violet', shen: 'dark', milk: 'pink', phone: 'violet', treadmill: 'teal' };
-const THING = ['milk', 'phone', 'treadmill'];
+import { STAND, WITNESSES } from './witnesses.mjs';
+
+const SHOT = { luci: 'judge', seth: 'seth', kro: 'kro', shen: 'shen', phone: 'phone', treadmill: 'treadmill', ...Object.fromEntries(STAND.map(k => [k, k])) };
+const TONE = { luci: 'red', seth: 'teal', kro: 'violet', shen: 'dark', milk: 'pink', pot: 'teal', snack: 'violet', leftovers: 'pink', wine: 'gold', phone: 'violet', treadmill: 'teal' };
+const THING = Object.keys(WITNESSES);
 // people have no crying or gasping face, things have no smile
 const mood = (who, m) => THING.includes(who) ? { happy: 'hope', relaxed: 'hope', surprised: 'shock', neutral: 'sad' }[m] || m : { cry: 'sad', shock: 'surprised', hope: 'happy' }[m] || m;
 
 export function stage({ n, ruling, script }) {
   const { accuser } = ruling;
-  const lines = [], first = script.lines[0];
+  const lines = [], first = script.lines[0], standing = script.lines.map(l => l.who).find(w => STAND.includes(w)) || 'milk';
   lines.push({ who: 'narrator', shot: 'fly', en: first.en, zh: first.zh, music: 'fly', min: 13, vt: 2.2, s: [['glint', 12.05]] });
   lines.push({ who: 'card', shot: 'wide', en: ruling.title_en, zh: ruling.title_zh, fx: 'title', music: 'title', vt: .75, min: 4 });
   let judged = false, seen = '';
@@ -23,7 +25,7 @@ export function stage({ n, ruling, script }) {
       case 'side': o.cuts = [c('side', [face], 1.7, { mouth: 1 })]; o.s = [['whoosh', 0], ['hit2', .25]]; break;
       case 'split': o.cuts = [c('split', [['luci', 'relaxed', 'gold'], ['luci', 'angry', 'red']], 2.1, { at: 'w-.25', gap: .22 })]; o.s = [['whoosh', 'w-.3'], ['hit2', 'w0']]; break;
       case 'triple': {
-        const others = [['milk', 'shock', 'pink'], ['kro', 'surprised', 'violet'], ['luci', 'surprised', 'red'], ['seth', 'surprised', 'teal']].filter(x => x[0] !== l.who).slice(0, 2);
+        const others = [[standing, 'shock', TONE[standing]], ['kro', 'surprised', 'violet'], ['luci', 'surprised', 'red'], ['seth', 'surprised', 'teal']].filter(x => x[0] !== l.who).slice(0, 2);
         o.cuts = [c('tri', [[l.who, THING.includes(l.who) ? 'shock' : 'surprised', TONE[l.who]], ...others], 3, { at: 'e.1', gap: .75, mouth: 1, ...(l.word && { wordAt: 1.55 }) })];
         o.s = [['triple', 'e.1'], ['whoosh', 'e.05'], ['whoosh', 'e.8'], ['whoosh', 'e1.55']];
         break;
