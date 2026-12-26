@@ -3,7 +3,7 @@ const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createEl
 const css = `
 #ask{margin-top:14px;min-height:44px;padding:4px 20px 0;border:2px solid #e0a03a;background:#1b0512;font-size:17px}#ask:hover{background:#b30f2e}
 #desk{margin:auto;width:min(480px,92vw);border:0;padding:20px;background:#fff0d6;color:#1b0512;box-shadow:0 0 0 3px #1b0512,0 0 0 9px #e0a03a,0 0 0 12px #1b0512}#desk::backdrop{background:rgba(13,2,16,.72)}#desk h2{font:29px Lime;color:#ffd37a;background:#1b0512;margin:-20px -20px 14px;padding:13px 22px 9px}#note{font:16px/1.45 TCSans,"Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:48px}
-#desk textarea,#desk #lines input{width:100%;font:17px/1.4 TCSans,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1b0512;background:#fffaf0;border:2px solid #7a3a4c;padding:10px;margin-top:10px;resize:vertical}#desk .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#desk .go button{flex:1;min-height:48px;padding:4px 14px 0;background:#1b0512;color:#ffd37a}#desk .go #file{background:#b30f2e;color:#fff3e0}#desk .go button:hover{filter:brightness(1.25)}#desk button:disabled{opacity:.5}#shut{position:absolute;right:8px;top:4px;width:44px;height:44px;font-size:26px}
+#desk textarea,#desk #lines textarea{width:100%;font:17px/1.4 TCSans,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1b0512;background:#fffaf0;border:2px solid #7a3a4c;padding:10px;margin-top:10px;resize:vertical}#desk #lines{max-height:54vh;overflow:auto}#desk #lines textarea{display:block;resize:none;overflow:hidden}#desk .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#desk .go button{flex:1;min-height:48px;padding:4px 14px 0;background:#1b0512;color:#ffd37a}#desk .go #file{background:#b30f2e;color:#fff3e0}#desk .go button:hover{filter:brightness(1.25)}#desk button:disabled{opacity:.5}#shut{position:absolute;right:8px;top:4px;width:44px;height:44px;font-size:26px}
 `;
 const note = el('p', { id: 'note', role: 'status' }), list = el('div', { id: 'lines', hidden: true });
 const say = el('textarea', { id: 'say', rows: 2, maxLength: 200, ariaLabel: 'What happened', placeholder: 'I folded the laundry. 衣服摺好了。' });
@@ -14,6 +14,9 @@ const desk = el('dialog', { id: 'desk', ariaLabel: "The clerk's desk" }, el('h2'
 document.head.append(el('style', { textContent: css })); document.querySelector('#start').append(ask); document.body.append(desk);
 const T = (en, zh) => { note.textContent = ''; note.append(en, document.createElement('br'), zh); };
 let source = 'owner';
+// Every line is as tall as its words, so nothing is cut off before it is filed.
+const fit = i => { i.style.height = 'auto'; i.style.height = `${i.scrollHeight + 4}px`; }, fitAll = () => [...list.children].forEach(fit);
+addEventListener('resize', fitAll);
 const post = async (path, o) => {
   const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }), a = await r.json();
   if (!r.ok) throw new Error(a.error);
@@ -73,14 +76,15 @@ pick.onchange = async e => {
       T(en, zh);
     } else {
       source = 'photo'; say.hidden = true; list.hidden = false;
-      list.replaceChildren(...a.lines.map(l => { const i = document.createElement('input'); i.value = l; i.maxLength = 200; i.setAttribute('aria-label', 'Evidence line'); return i; }));
+      list.replaceChildren(...a.lines.map(l => { const i = el('textarea', { value: l, rows: 1, maxLength: 200, ariaLabel: 'Evidence line' }); i.oninput = () => fit(i); return i; }));
+      fitAll();
       T(`${a.lines.length} found. Fix a line, or empty it to leave it out.`, `找到 ${a.lines.length} 項。可以直接改，不要的就清空。`);
     }
   } catch (x) { T(x.message || 'That did not work.', '沒有成功，請再試一次。'); }
   busy(false);
 };
 file.onclick = async () => {
-  const lines = (source === 'photo' ? [...list.children].map(i => i.value) : [say.value]).map(s => s.trim()).filter(Boolean);
+  const lines = (source === 'photo' ? [...list.children].map(i => i.value) : [say.value]).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
   if (!lines.length) return T('Nothing to write down yet.', '還沒有內容。');
   busy(true); T('Filing...', '存檔中……');
   try { await post('clerk/file', { lines, source }); fresh(); T('Filed to Box. The court will read it tonight.', '已存進 Box，今晚開庭會看。'); } catch (x) { T(x.message, '沒有成功，請再試一次。'); }
