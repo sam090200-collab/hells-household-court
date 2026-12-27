@@ -13,7 +13,7 @@ await p.addInitScript(()=>{
     async decodeAudioData(x){const n=names.get(x),d=await this.r.decodeAudioData(x);return{n,duration:d.duration}}
     createGain(){return{gain:prm(),connect(x){return x}}}createDynamicsCompressor(){return{threshold:{},ratio:{},connect(x){return x}}}
     createBufferSource(){let c;return{connect(x){return x},start(at,from=0){c={t:at,n:this.buffer.n,from,loop:this.loop?this.loopEnd:0};cues.push(c)},stop(at){if(c)c.stop??=at??T/1000}}}};
-  for(const k of['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','clear','clearBufferfv','blitFramebuffer','generateMipmap']){const P=WebGL2RenderingContext.prototype,o=P[k];P[k]=function(...a){if(!window.__skip)return o.apply(this,a)}} // frames nobody will see are not drawn
+  for(const k of['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','clear','clearBufferfv','blitFramebuffer']){const P=WebGL2RenderingContext.prototype,o=P[k];P[k]=function(...a){if(!window.__skip)return o.apply(this,a)}} // frames nobody will see are not drawn
   window.__step=ms=>{T+=ms;const r=q;q=[];for(const[,f]of r)f(T);for(const a of document.getAnimations()){if(a.__t===undefined){a.pause();a.__t=0}else a.__t+=ms;a.currentTime=a.__t}};
 });
 await p.goto(`http://localhost:${srv.address().port}/index.html?ep=${ep}`);await p.waitForSelector('#begin:not([hidden])',{timeout:150000});
