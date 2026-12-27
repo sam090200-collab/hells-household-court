@@ -44,6 +44,16 @@ To sit more often, put every hour in both places: `--cron '0 8,14,20 * * *'` and
 
 Settings: `COURT_HOURS` (default `20`), `COURT_ZONE` (default `Asia/Taipei`), `COURT_FOLDER`, `COURT_MODEL`, `COURT_MODEL_VIA` (`connector` or `claude-code`).
 
+## The courtroom
+
+`web/` is the player: three.js, no framework, one page. `viewer/` holds its source and the scripts behind it (props, score, voices, and `film.mjs`, which films an episode frame by frame).
+
+The three character models are not here, because they may not be redistributed, so the page stops at the loading screen until you add your own. Put three VRM models in `web/m/` as `luci.glb`, `seth.glb` and `shen.glb`, a picture with a transparent background as `web/m/kro.webp`, and the file sizes in `#sizes` in `web/index.html`. The agent and its tests run without them.
+
+To rebuild `web/court.js`: `cd viewer && npm install && npm run build`.
+
 ## Made of
 
-The agent, the courtroom, its props and its score were made for this entry. The three character models (Luci, Seth and Shen) and the drawing of Kro come from Havenby, an earlier project by the same author. They are not licensed for reuse and are not in this repository. Luci's voice is Havenby's too; the other voices were designed from text descriptions. The score arranges two public-domain tunes, Shchedryk and Dies irae.
+The agent, the courtroom, its props and its score were made for this entry, with Claude Code. Three character models (Luci, Seth and Shen), the drawing of Kro and Luci's voice come from Havenby, an earlier project by the same author. They are not licensed for reuse. The other voices were designed from text descriptions, and none of them copies a real person. The household in `demo/` is made up.
+
+The score arranges two public-domain tunes, Shchedryk and Dies irae, played with the FluidR3 soundfont (MIT). Fonts: Limelight, Josefin Sans, Noto Serif TC and Noto Sans TC (SIL Open Font License). The player uses three.js and three-vrm (MIT).

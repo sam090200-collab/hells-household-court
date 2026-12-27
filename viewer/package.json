@@ -1,0 +1,16 @@
+{
+  "name": "hells-court-viewer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild court.src.js --bundle --format=esm --minify --outfile=../web/court.js"
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "^3.7.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}
