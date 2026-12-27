@@ -32,7 +32,7 @@ First, check every open order whose deadline has passed. Say "done" or "broken" 
 
 Then open one new case. The accuser is one of these, and the case is about what belongs to it:
 ${Object.entries(WITNESSES).map(([k, v]) => `${k}: ${v}`).join('\n')}
-Never one of those listed as "May not accuse this time", and never a matter that is among the recent cases. Take exhibits that recent cases have not used, as far as you can. Give two exhibits. Each has 2 to 4 rows, and each row must come with the exact line it was taken from.
+Never one of those listed as "May not accuse this time", and never a matter that is among the recent cases. Take exhibits that recent cases have not used, as far as you can. Give two exhibits. Each has 2 to 4 rows, and each row must come with the exact line it was taken from. "left" is when or what, "right" is what happened, both in short English, and "right_zh" is "right" in Chinese.
 
 Then give one to three orders. Each is one small action the owner can finish by its deadline, in ten minutes or less where possible. "proof" says which file would show it was done. Write each deadline as YYYY-MM-DDTHH:MM, after this hearing and at least 30 minutes before the next one. Before a morning hearing, that means something for tonight or right after getting up. "en" is one sentence of at most 80 characters.
 
@@ -53,7 +53,7 @@ If the court adjourns, set "adjourn" to true, give no orders and no exhibits, le
     adjourn: { type: 'boolean' }, note_en: str, note_zh: str,
     checks: list(obj({ order_id: str, status: pick('done', 'broken', 'unknown'), file: str, quote: str })),
     title_en: str, title_zh: str, accuser: pick(...Object.keys(WITNESSES)), charge_en: str, charge_zh: str,
-    exhibits: list(obj({ heading_zh: str, rows: list(obj({ left: str, right: str, damning: { type: 'boolean' }, source: quote })) })),
+    exhibits: list(obj({ heading_zh: str, rows: list(obj({ left: str, right: str, right_zh: str, damning: { type: 'boolean' }, source: quote })) })),
     orders: list(obj({ en: str, zh: str, due: str, proof: str })),
     says: obj(Object.fromEntries(SAYS.map(k => [k, obj({ en: str, zh: str })]))),
   }),

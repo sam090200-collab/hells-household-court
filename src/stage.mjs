@@ -46,7 +46,7 @@ export function stage({ n, ruling, script }) {
     seen = l.who;
     lines.push(o);
   });
-  const card = (heading, x) => ({ heading, sub: x.heading_zh, rows: x.rows.map(({ left, right, damning }) => ({ left, right, hot: damning })), stamp: 'From Box' });
+  const card = (heading, x) => ({ heading, sub: x.heading_zh, rows: x.rows.map(({ left, right, right_zh, damning }) => ({ left, right, zh: right_zh, hot: damning })), stamp: 'From Box' });
   return {
     number: n, title: { en: ruling.title_en, zh: ruling.title_zh }, lines,
     cards: {

@@ -35,8 +35,8 @@ body[data-fx=title] .big{font-size:clamp(46px,8.6vw,136px)}#title svg{width:clam
 .card{position:fixed;left:50%;top:7%;width:min(370px,84vw);background:#fff0d6;color:#1b0512;padding:0 22px 66px;transform:translateX(-50%) rotate(-2.5deg);box-shadow:0 0 0 3px #1b0512,0 0 0 9px #e0a03a,0 0 0 12px #1b0512,0 18px 44px rgba(0,0,0,.75);animation:drop .45s cubic-bezier(.2,1.5,.5,1)}
 body[data-fx^=receipt] #receipt,body[data-fx=calendar] #calendar,body[data-fx=verdict] #verdict{display:block}
 .card h2{font:29px Lime;color:#ffd37a;background:#1b0512;margin:0 -22px 10px;padding:13px 22px 9px;text-align:center}.card small{font:15px TCSans;color:#7a3a4c;display:block}
-.row span+span{text-align:right}.row{display:flex;justify-content:space-between;gap:12px;border-top:2px solid #d9b98a;padding:9px 6px 5px;font-size:18px}.row:first-of-type{margin-top:10px}
-body[data-fx=receipt2] #receipt .hot,#calendar .hot,#receipt.now .hot{background:#c9142f;color:#fff3e0;border-color:#1b0512}
+.row span+span{text-align:right}.row{display:flex;justify-content:space-between;gap:12px;border-top:2px solid #d9b98a;padding:9px 6px 5px;font-size:18px}.row:first-of-type{margin-top:10px}.row small{font-size:13px;margin-top:2px}.row span:first-child{flex:none;max-width:46%}
+body[data-fx=receipt2] #receipt .hot,#calendar .hot,#receipt.now .hot{background:#c9142f;color:#fff3e0;border-color:#1b0512}.hot small{color:inherit!important}
 .stamp{position:absolute;right:16px;bottom:16px;color:#c40f2b;border:3px solid #c40f2b;padding:5px 12px 1px;transform:rotate(-7deg);font:19px Lime}
 #verdict{width:min(580px,88vw);top:6%}#verdict h2{font-size:34px}#verdict>small{text-align:center}
 #verdict li{list-style:none;padding:10px 0 7px;border-top:2px solid #d9b98a;font-size:19px;display:grid;grid-template-columns:28px 1fr;gap:12px}#verdict li::before{content:"";width:20px;height:20px;border:3px solid #b30f2e;margin:3px 0 0 3px;transform:rotate(45deg)}#verdict ul{padding:0;margin:10px 0 0}

@@ -1,6 +1,6 @@
 // Written answers for the demo household, in the exact shape Claude returns, so the demo runs with no account and costs nothing.
 const says = o => Object.fromEntries(Object.entries(o).map(([k, [en, zh]]) => [k, { en, zh }]));
-const row = (left, right, damning, file, quote) => ({ left, right, damning, source: { file, quote } });
+const row = (left, right, damning, file, quote) => ({ left, right, right_zh: '', damning, source: { file, quote } });
 
 export const NIGHTS = [[
   { files: ['fridge-log.csv', 'chores.csv', 'calendar.txt', 'messages.csv'], reason: 'The first three cover the open orders and the laundry; messages may show whether Mom was called.' },
