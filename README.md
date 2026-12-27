@@ -48,13 +48,13 @@ Settings: `COURT_HOURS` (default `20`), `COURT_ZONE` (default `Asia/Taipei`), `C
 
 `web/` is the player: three.js, no framework, one page. `viewer/` holds its source and the scripts behind it (props, score, voices, and `film.mjs`, which films an episode frame by frame).
 
-The three character models are not here, because they may not be redistributed, so the page stops at the loading screen until you add your own. Put three VRM models in `web/m/` as `luci.glb`, `seth.glb` and `shen.glb`, a picture with a transparent background as `web/m/kro.webp`, and the file sizes in `#sizes` in `web/index.html`. The agent and its tests run without them.
+The four character models are not here, because they may not be redistributed, so the page stops at the loading screen until you add your own. Put four VRM models in `web/m/` as `luci.glb`, `seth.glb`, `shen.glb` and `kro.glb`, and the file sizes in `#sizes` in `web/index.html`. The agent and its tests run without them.
 
 To rebuild `web/court.js`: `cd viewer && npm install && npm run build`.
 
 ## Made of
 
-The agent, the courtroom, its props and its score were made for this entry, with Claude Code. Three character models (Luci, Seth and Shen), the drawing of Kro and Luci's voice come from [Havenby](https://havenby.com.tw), an earlier project by the same author.
+The agent, the courtroom, its props and its score were made for this entry, with Claude Code. The four character models (Luci, Seth, Shen and Kro) and Luci's voice come from [Havenby](https://havenby.com.tw), an earlier project by the same author.
 
 Luci's voice is an AI voice, made from a real person's recording with their consent. It may not be used to make other voices. The other voices are AI voices too, designed from text descriptions, and none of them copies a real person. The household in `demo/` is made up.
 
