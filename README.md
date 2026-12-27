@@ -58,7 +58,7 @@ The agent, the courtroom, its props and its score were made for this entry, with
 
 Luci's voice is an AI voice, made from a real person's recording with their consent. It may not be used to make other voices. The other voices are AI voices too, designed from text descriptions, and none of them copies a real person. The household in `demo/` is made up.
 
-The score arranges two public-domain tunes, Shchedryk and Dies irae, played with the FluidR3 soundfont (MIT). Fonts: Limelight, Josefin Sans, Noto Serif TC and Noto Sans TC (SIL Open Font License). The player uses three.js and three-vrm (MIT).
+The score arranges two public-domain tunes, Shchedryk and Dies irae, played with the FluidR3 soundfont (MIT). Fonts: New Rocker, Limelight, Josefin Sans, Noto Serif TC and Noto Sans TC (SIL Open Font License). The player uses three.js and three-vrm (MIT).
 
 ## Licence
 
