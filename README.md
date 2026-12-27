@@ -54,6 +54,12 @@ To rebuild `web/court.js`: `cd viewer && npm install && npm run build`.
 
 ## Made of
 
-The agent, the courtroom, its props and its score were made for this entry, with Claude Code. Three character models (Luci, Seth and Shen), the drawing of Kro and Luci's voice come from Havenby, an earlier project by the same author. They are not licensed for reuse. The other voices were designed from text descriptions, and none of them copies a real person. The household in `demo/` is made up.
+The agent, the courtroom, its props and its score were made for this entry, with Claude Code. Three character models (Luci, Seth and Shen), the drawing of Kro and Luci's voice come from [Havenby](https://havenby.com.tw), an earlier project by the same author.
+
+Luci's voice is an AI voice, made from a real person's recording with their consent. It may not be used to make other voices. The other voices are AI voices too, designed from text descriptions, and none of them copies a real person. The household in `demo/` is made up.
 
 The score arranges two public-domain tunes, Shchedryk and Dies irae, played with the FluidR3 soundfont (MIT). Fonts: Limelight, Josefin Sans, Noto Serif TC and Noto Sans TC (SIL Open Font License). The player uses three.js and three-vrm (MIT).
+
+## Licence
+
+The code is MIT, see [LICENSE](LICENSE). The MIT licence does not cover the characters, their art and models, or the recordings of the character voices in `web/a/`. Those belong to Havenby and may not be reused.
