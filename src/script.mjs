@@ -6,10 +6,15 @@ import { beside } from './witnesses.mjs';
 // of the day would always get the same line. What belongs to a lead goes by how often it has led before.
 const nth = (list, n) => list[(list.length === 3 ? n + Math.floor(n / 3) : n) % list.length];
 
-export function script({ n, ruling, checks, times = 0 }) {
+// A long list of old orders would stall the episode, so at most four are read out, broken ones first. The verdict file lists them all.
+const ORDER = ['broken', 'done', 'unknown'];
+export const spoken = checks => [...checks].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)).slice(0, 4);
+
+export function script({ n, ruling, checks: all, times = 0 }) {
+  const checks = spoken(all);
   const { accuser, says } = ruling, [second, third] = beside(accuser, n), lines = [], own = list => list[times % list.length], half = Math.floor(n / 2);
   const add = (who, [en, zh, mood = 'neutral'], more = {}) => lines.push({ who, en, zh, mood, move: 'none', word: '', word_zh: '', card: 'none', ...more });
-  const told = (who, key, more) => add(who, [says[key].en, says[key].zh], more);
+  const told = (who, key, more) => add(who, [says[key].en.replaceAll('Your Honour', 'Your Honor'), says[key].zh], more);
 
   add('narrator', own(LINES.open[accuser]));
   add('shen', nth(LINES.rise, n));

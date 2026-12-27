@@ -166,3 +166,9 @@ test('the clerk files what you say without a model, and a photo only after you a
     assert.equal((await post('/clerk/file', { lines: [' '] })).status, 500);
   } finally { s.close(); fake.close(); }
 });
+
+test('a long list of old orders is cut to four in the episode, broken ones first', () => {
+  const many = ['unknown', 'done', 'done', 'unknown', 'done', 'broken', 'done'].map((status, i) => ({ status, order: { en: `Order ${i}`, zh: `第 ${i} 件` } }));
+  const read = script({ n: 7, ruling, checks: many }).lines.filter(l => l.en.startsWith('Earlier order')).map(l => l.en);
+  assert.deepEqual(read, ['Earlier order: Order 5', 'Earlier order: Order 1', 'Earlier order: Order 2', 'Earlier order: Order 4']);
+});

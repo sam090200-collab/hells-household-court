@@ -97,7 +97,7 @@ export const WEEK = {
 2026-12-30 13:30,Sink,1 frying pan still soaking and the water is cold
 2026-12-30 21:20,Counter,1 bag of peanuts opened and no clip
 2026-12-31 07:50,Sink,1 frying pan washed and hung up
-2026-12-31 13:05,Counter,wine poured into a stew
+2026-12-31 13:05,Counter,empty wine bottle taken out for recycling
 2026-12-31 13:15,Counter,1 cereal box closed with a clip
 2027-01-01 13:40,Sink,6 cups and 1 cake plate
 2027-01-01 21:30,Sink,empty

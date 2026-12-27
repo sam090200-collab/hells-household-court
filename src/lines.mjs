@@ -165,7 +165,6 @@ export const LINES = {
       ['You opened the door. That is almost a wedding.', '你打開了門。這幾乎就是婚禮了。'],
     ],
     wine: [
-      ['Put me in the stew. I will be wonderful in a stew.', '把我倒進燉鍋吧，我在燉鍋裡會很棒。'],
       ['You were a good spoon.', '你是一匙好湯匙。'],
       ['Let today be special. It is as good as any.', '就讓今天特別吧。今天不比哪天差。'],
     ],
