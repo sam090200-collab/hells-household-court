@@ -58,8 +58,9 @@ test('three hearings a day: orders end before the next one, and the owner answer
   assert.deepEqual(['27T08:00', '27T14:01', '27T20:02', '27T19:50'].map(t => nextHearing(at(t), hours, zone)), ['2026-12-27T14:00', '2026-12-27T20:00', '2026-12-28T08:00', '2026-12-28T08:00']);
   const r = copy(ruling); r.orders[0].due = '2026-12-28T07:30'; r.orders[1].due = '2026-12-28T07:45';
   assert.match(checkRuling(r, { files: NIGHT_2, due, now, zone, next: '2026-12-28T08:00' }).join(), /^orders\[1\]\.due/);
-  const app = todoApp(due, zone); assert.match(app, /2026-12-27 08:55,"Pour out/); assert.match(app, /2026-12-27 19:10,"Take the laundry off the treadmill",put off/);
-  assert.doesNotMatch(soFar(app, at('27T19:05'), zone), /laundry/);
+  const app = todoApp([['1-1', 'Wipe the "shelf"', '09:00'], ['1-2', 'Sort the lids', '19:00'], ['1-3', 'Wash the soup pot', '19:00']].map(([id, en, t]) => ({ id, en, due: `2026-12-27T${t}` })), zone);
+  assert.match(app, /2026-12-27 08:55,"Wipe the 'shelf'",ticked/); assert.match(app, /2026-12-27 19:10,"Sort the lids",put off/); assert.doesNotMatch(app, /pot/);
+  assert.doesNotMatch(soFar(app, at('27T19:05'), zone), /lids/);
   for (let t = at('26T20:00'); t < Date.parse('2027-01-01T20:00+08:00'); t = when(nextHearing(t, hours, zone), zone)) {
     const next = when(nextHearing(t, hours, zone), zone), size = u => Object.values(WEEK).map(f => soFar(f, u, zone).length).reduce((a, b) => a + b);
     assert.ok(size(next) > size(t), `nothing happens before ${new Date(next).toISOString()}`);

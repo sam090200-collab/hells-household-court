@@ -26,7 +26,7 @@ export const LINES = {
     milk: [
       ['It is cold in there. It is colder when nobody opens the door.', '裡面很冷。沒有人開門的時候，更冷。'],
       ['The little light goes off when the door closes. She always knew.', '門一關，燈就滅了。她一直都知道。'],
-      ['In every kitchen, something is waiting. Tonight, it speaks.', '每間廚房裡，都有誰在等。今晚，它開口了。'],
+      ['In every kitchen, something is waiting. Now it speaks.', '每間廚房裡，都有誰在等。現在，它開口了。'],
     ],
     treadmill: [
       ['She was built to run. They gave her something to hold.', '她生來是為了奔跑，他們卻只叫她拿著東西。'],
@@ -35,7 +35,7 @@ export const LINES = {
     ],
     phone: [
       ['It lit up in the dark. Nobody looked.', '它在黑暗中亮了起來。沒有人看它。'],
-      ['It knows everything. Tonight, it stops being polite.', '它什麼都知道。今晚，它不客氣了。'],
+      ['It knows everything. And it is done being polite.', '它什麼都知道。而且，它不客氣了。'],
       ['One small red dot. One very long silence.', '一個小紅點，一段很長的沉默。'],
     ],
   },
@@ -177,6 +177,6 @@ export const LINES = {
     ['The court will come and check. It always checks.', '本庭會來查。每次都會。'],
     ['Will it be done in time? The gavel is already warm.', '來得及做完嗎？法槌已經熱好了。'],
     ['Somewhere in the dark, another witness clears its throat.', '黑暗中的某處，下一位證人清了清喉嚨。'],
-    ['Sleep well. Something in your home is still awake.', '晚安。你家裡，還有誰醒著。'],
+    ['Look around. Something in your home is still awake.', '看看四周。你家裡，還有誰醒著。'],
   ],
 };
