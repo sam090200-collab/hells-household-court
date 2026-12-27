@@ -398,8 +398,10 @@ const NAMES = { luci: ['Judge Luci', '法官 路西'], seth: ['Seth, for the pro
 // the episodes: number 0 is the pilot, written by hand and part of the page; the others are the ones the court has made
 const shelf = await fetch('episodes/index.json').then(r => r.ok ? r.json() : []).catch(() => []); shelf.unshift({ number: 0 });
 const ZH = '零一二三四五六七八九十', zhNum = n => n <= 10 ? ZH[n] : n < 20 ? '十' + ZH[n - 10] : n < 100 ? ZH[n / 10 | 0] + '十' + (n % 10 ? ZH[n % 10] : '') : n, E = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e }; let EP = [];
+let picks = 0;
 const pickShow = async n => {
-  const SHOW = await (await fetch(n ? `episodes/${n}.json` : 'episode1.json')).json(); SHOW.number = n; timing(SHOW.lines); EP = SHOW.lines; onStand(EP.map(l => l.who).find(w => STAND.includes(w)) || 'milk'); NAMES.milk[0] = SHOW.number > 1 ? 'The late milk' : 'Milk, aged 9 days too many';
+  const pick = ++picks;
+  const SHOW = await (await fetch(n ? `episodes/${n}.json` : 'episode1.json')).json(); SHOW.number = n; for (const l of SHOW.lines) l.v ??= SAID[l.who + '|' + l.en]; await Promise.race([Promise.all(SHOW.lines.map(l => VO[l.v] && load(l.v))), new Promise(r => setTimeout(r, 6000))]); if (pick !== picks) return; timing(SHOW.lines); EP = SHOW.lines; onStand(EP.map(l => l.who).find(w => STAND.includes(w)) || 'milk'); NAMES.milk[0] = SHOW.number > 1 ? 'The late milk' : 'Milk, aged 9 days too many';
   $('#t0').textContent = n ? `第${zhNum(n)}集` : '試播集'; $('#t1').textContent = SHOW.title.en; $('#t2').textContent = SHOW.title.zh; $('#begin').textContent = n ? `Play episode ${n}` : 'Play the pilot';
   for (const id of ['receipt', 'calendar', 'verdict']) { const e = $('#' + id), c = SHOW.cards[id]; e.replaceChildren(); if (!c) continue; e.append(E('h2', c.heading), E('small', c.sub)); for (const r of c.rows || []) { const w = E('div', null, r.hot ? 'row hot' : 'row'); w.append(E('span', r.left), E('span', r.right)); e.append(w) } if (c.items) { const u = E('ul'); for (const i of c.items) { const l = E('li'), s = E('span', i.en); s.append(E('small', i.zh)); l.append(s); u.append(l) } e.append(u) } e.append(E('span', c.stamp, 'stamp')) } $('#receipt').classList.toggle('now', !EP.some(l => l.fx === 'receipt2'));
   $('#shelf').replaceChildren(...(shelf.length > 1 ? [shelf[0], ...shelf.slice(1).slice(-7)] : []).map(e => { const b = E('button', e.number || 'P'); b.setAttribute('aria-label', e.number ? `Episode ${e.number}` : 'Pilot'); b.setAttribute('aria-pressed', e.number === n); b.onclick = () => pickShow(e.number); return b }))
@@ -454,6 +456,7 @@ const slice = () => { sliceAt = now; const W = innerWidth, H = innerHeight, m = 
 /* ---------- sound: score, effects, voices ---------- */
 const VO = await (await fetch('a/voices.json')).json(), AC = window.AudioContext ? new AudioContext() : null, buf = {}, bus = {}; let muted = false, tune = null, tuneName = '', saying = null;
 if (AC) { const all = AC.createGain(), lim = AC.createDynamicsCompressor(); lim.threshold.value = -5; lim.ratio.value = 12; all.connect(lim).connect(AC.destination); bus.all = all; for (const [k, g] of [['music', .4], ['fx', .6], ['voice', 1.25]]) { bus[k] = AC.createGain(); bus[k].gain.value = g; bus[k].connect(all) } }
+const SAID = Object.fromEntries(Object.entries(VO).filter(([, v]) => v.say).map(([k, v]) => [v.say, k])); // a line finds its recording by who says it and the words
 const load = async n => { if (!AC || buf[n]) return buf[n]; try { return buf[n] = await AC.decodeAudioData(await (await fetch(`a/${n}.mp3`)).arrayBuffer()) } catch { return null } };
 const ring = (n, b, at = 0, o = {}) => { if (!AC || !buf[n] || !playing) return null; const s = AC.createBufferSource(); s.buffer = buf[n]; Object.assign(s, o); s.connect(b); s.start(AC.currentTime + at); return s };
 const snd = n => ring(n, bus.fx), LOOP = { trial: 33.488 };
@@ -512,7 +515,7 @@ const frame = dt => {
 const cc = new T.Color(), QW = new T.Quaternion(), QP = new T.Quaternion(), WING = 1.45;
 window.__cast = cast; window.__stand = onStand; window.__P = P; window.__S = S; window.__look = (p, q) => { C.clearViewOffset(); C.position.set(...p); C.lookAt(...q); comp.render() }; window.__R = R; window.__at = (i, t) => { playing = false; now += .1; if (i < 0) { next(99) } else go(i); for (let k = 0; k < 40; k++)frame(t / 40); cutFrame(now - t0); comp.render() };
 for (let i = 0; i < 50; i++)frame(.03);
-for (const n of ['fly', 'cold', 'title', 'trial', 'triple', 'hit1', 'hit2', 'hit3', 'ult', 'verdict', 'next', 'whoosh', 'slash', 'gavel', 'glint', 'receipt', 'stamp', ...Object.keys(VO)]) load(n); // sounds arrive while she waits
+for (const n of ['fly', 'cold', 'title', 'trial', 'triple', 'hit1', 'hit2', 'hit3', 'ult', 'verdict', 'next', 'whoosh', 'slash', 'gavel', 'glint', 'receipt', 'stamp']) load(n); // sounds arrive while she waits
 await Promise.race([Promise.all(['fly', 'l01'].map(load)), new Promise(r => setTimeout(r, 6000))]);
 $('#load').hidden = true; $('#begin').hidden = false; document.title = TEST ? 'ok' : document.title;
 if (!TEST) { let last = performance.now(), slow = .016; R.setAnimationLoop(() => { const n = performance.now(), dt = Math.min(.5, (n - last) / 1000); last = n; frame(dt); cutFrame(now - t0); comp.render(); slow = slow * .95 + dt * .05; if (slow > .045 && now > 6 && !lite) { lite = true; bloom.enabled = false; R.shadowMap.autoUpdate = false; R.setPixelRatio(1); comp.setPixelRatio(1); size() } }) } else comp.render();
