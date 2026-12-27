@@ -13,10 +13,10 @@ const TEXT = /\.(txt|csv|md|json|ics|log|tsv)$/i, MAX_FILE = 200_000;
 const pad = n => String(n).padStart(3, '0');
 
 async function ask(model, { system, schema }, prompt, check, log) {
-  let problems = [];
+  let problems = [], last;
   for (let i = 0; i < 3; i++) {
-    const again = problems.length ? `\n\nYour last answer was turned down. Fix these and answer again in full:\n- ${problems.join('\n- ')}` : '';
-    const answer = await model({ system, schema, prompt: prompt + again });
+    const again = problems.length ? `\n\nYour last answer was turned down:\n${JSON.stringify(last)}\n\nKeep it as it is, change only what is needed to fix these, and answer again in full:\n- ${problems.join('\n- ')}` : '';
+    const answer = last = await model({ system, schema, prompt: prompt + again });
     problems = check(answer);
     if (!problems.length) return answer;
     log(`  sent back: ${problems.join('; ')}`);

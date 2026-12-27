@@ -32,7 +32,7 @@ First, check every open order whose deadline has passed. Say "done" or "broken" 
 
 Then open one new case. The accuser is one of these, and the case is about what belongs to it:
 ${Object.entries(WITNESSES).map(([k, v]) => `${k}: ${v}`).join('\n')}
-Never one of those listed as "May not accuse this time", and never a matter that is among the recent cases. Take exhibits that recent cases have not used, as far as you can. Give two exhibits. Each has 2 to 4 rows, and each row must come with the exact line it was taken from. "left" is when or what, "right" is what happened, both in short English, and "right_zh" is "right" in Chinese.
+Never one of those listed as "May not accuse this time", and never a matter that is among the recent cases. Take exhibits that recent cases have not used, as far as you can. Give two exhibits. Each has 2 to 4 rows, and each row must come with the exact line it was taken from. "left" is when or what, "right" is what happened, both in short English of at most 30 characters each, and "right_zh" is "right" in Chinese.
 
 Then give one to three orders. Each is one small action the owner can finish by its deadline, in ten minutes or less where possible. "proof" says which file would show it was done. Write each deadline as YYYY-MM-DDTHH:MM, after this hearing and at least 30 minutes before the next one. Before a morning hearing, that means something for tonight or right after getting up. "en" is one sentence of at most 80 characters.
 

@@ -46,7 +46,7 @@ export function checkRuling(r, { files, due, now, zone, next = nextHearing(now, 
     if (!x.rows.some(w => w.damning)) bad.push(`exhibits[${i}]: at least one row must be damning`);
     x.rows.forEach((w, j) => {
       if (!holds(files, w.source)) bad.push(`exhibits[${i}].rows[${j}]: the source line is not in ${w.source.file || 'any file'}, word for word`);
-      if (w.left.length > 32 || w.right.length > 32) bad.push(`exhibits[${i}].rows[${j}]: keep each side under 32 characters`);
+      if (w.left.length > 32 || w.right.length > 44) bad.push(`exhibits[${i}].rows[${j}]: left takes 30 characters at most, right 40`);
       if (/\p{Script=Han}/u.test(w.left + w.right)) bad.push(`exhibits[${i}].rows[${j}]: left and right are in English, Chinese goes in right_zh`);
     });
   });
