@@ -4,6 +4,8 @@
 
 Your fridge is suing you. Court is at eight.
 
+**[Sit in the gallery](https://hells-court-cal2j.sprites.app/)**: the live courtroom, open to visitors until January 7, 2027. Best on a laptop, with sound. **[Watch the trailer](https://x.com/yngqchn853305/status/2137123854942351750)** (1:45).
+
 Every night an agent wakes up on a [Fly Sprite](https://fly.io/sprites), pulls evidence about your household out of Box, and holds a trial. The expired milk weeps. The treadmill testifies about the laundry. Judge Luci, half angel and half demon, finds you guilty, with a hug, and her sentence is tomorrow's to-do list. The next night the court pulls the evidence again and checks.
 
 ## What happens at eight
@@ -32,7 +34,7 @@ No key is ever on the Sprite. Box is reached through its Sprites connector. Clau
 2. Copy this folder to the Sprite and run `npm install`.
 3. `npm run seed` puts the made-up household in Box. Or use your own files: receipts, a chore list, a calendar export. Plain text, CSV, JSON or ICS.
 4. `npm run court` holds the first trial.
-5. Show the courtroom, from inside the Sprite: `sprite-env service register http --port 8080 --protocol http -- node src/serve.mjs`. Its address is private until you open it.
+5. Show the courtroom, from inside the Sprite: `sprite-env service register http --port 8080 --protocol http -- node src/serve.mjs`. Its address is private until you open it. Before you do, end the command with `-- env COURT_DESK=closed node src/serve.mjs` instead, so that strangers can't file evidence or spend your model credit.
 6. Every night at eight, from your own computer:
 
        fly sprites automations create -o my-org court nightly \
