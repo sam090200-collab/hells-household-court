@@ -1,5 +1,7 @@
 # Hell's Household Court
 
+![The poster: Judge Luci raises her gavel in front of an erupting volcano, with the cast around her](docs/poster.jpg)
+
 Your fridge is suing you. Court is at eight.
 
 Every night an agent wakes up on a [Fly Sprite](https://fly.io/sprites), pulls evidence about your household out of Box, and holds a trial. The expired milk weeps. The treadmill testifies about the laundry. Judge Luci, half angel and half demon, finds you guilty, with a hug, and her sentence is tomorrow's to-do list. The next night the court pulls the evidence again and checks.
@@ -58,8 +60,10 @@ The agent, the courtroom, its props and its score were made for this entry, with
 
 Luci's voice is an AI voice, made from a real person's recording with their consent. It may not be used to make other voices. The other voices are AI voices too, designed from text descriptions, and none of them copies a real person. The household in `demo/` is made up.
 
+The poster was painted by an AI image model, FLUX 3 Image klein, running on the author's own PC, from a layout of the real character models. The title was set by hand.
+
 The score arranges two public-domain tunes, Shchedryk and Dies irae, played with the FluidR3 soundfont (MIT). Fonts: New Rocker, Limelight, Josefin Sans, Noto Serif TC and Noto Sans TC (SIL Open Font License). The player uses three.js and three-vrm (MIT).
 
 ## Licence
 
-The code is MIT, see [LICENSE](LICENSE). The MIT licence does not cover the characters, their art and models, or the recordings of the character voices in `web/a/`. Those belong to Havenby and may not be reused.
+The code is MIT, see [LICENSE](LICENSE). The MIT licence does not cover the characters, their art and models, or the recordings of the character voices in `web/a/`, or the poster. Those belong to Havenby and may not be reused.
