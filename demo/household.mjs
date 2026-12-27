@@ -85,6 +85,7 @@ export const WEEK = {
 2026-12-26 08:20,Sink,1 soup pot still soaking and the water is cold
 2026-12-26 21:30,Sink,1 soup pot and 1 mug and 2 plates
 2026-12-27 07:45,Sink,1 soup pot and 3 mugs and 2 plates
+2026-12-27 09:20,Sink,1 soup pot still soaking and 3 mugs and 2 plates
 2026-12-27 13:10,Counter,1 bottle of red wine with 9 days of dust
 2026-12-27 22:05,Sink,soup pot scrubbed and sink empty
 2026-12-28 07:30,Counter,crisps still open and now soft
