@@ -484,8 +484,8 @@ const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(lite
 
 /* ---------- every frame ---------- */
 const frame = dt => {
-  now += dt; const t = now - t0, l = cur, k = Math.min(1, t / dur);
-  if (playing && l && t > dur) next(1);
+  now += dt; if (playing && cur && now - t0 > dur) next(1);
+  const t = now - t0, l = cur, k = Math.min(1, t / dur);
   const fly = !l || l.shot === 'fly'; let sh = l ? SH[l.shot] : SH.fly, pull = PULL[l?.shot] ?? .24, zoom = l ? -pull * Math.exp(-t * 1.9) + k * .1 : 0, tilt = 0;
   if (l?.shot === 'fridge') zoom = .06 + k * .16;
   cp.set(...sh[0]); ct.set(...sh[1]); if (l?.from) { const e = T.MathUtils.smootherstep(t, .2, dur * .62); cp.lerpVectors(V.set(...SH[l.from][0]), cp, e); ct.lerpVectors(V.set(...SH[l.from][1]), ct, e); zoom = k * .06 } const narrow = Math.max(1, (sh === SH.wide ? 1.72 : 1.02) / C.aspect); cp.lerp(ct, zoom); cp.sub(ct).multiplyScalar(sh === SH.wide ? Math.min(narrow, 1.75) : narrow).add(ct);
